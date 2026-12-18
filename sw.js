@@ -1,6 +1,6 @@
-var CACHE = 'nour-ramadan-v5';
+var CACHE = 'nour-ramadan-v7';
 var FILES = ['./', 'index.html', 'style.css', 'prayer.js', 'app.js', 'manifest.webmanifest',
-  'chime1.ogg', 'chime2.ogg', 'drum2.ogg', 'adhan.ogg', 'night_top.png', 'sign.png', 'nour-name.ttf',
+  'chime1.ogg', 'chime2.ogg', 'drum2.ogg', 'adhan.ogg', 'night_top.png', 'sign.png', 'nour-kufi.ttf', 'logo-web.png',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'og.png'];
 
 self.addEventListener('install', function (e) {
