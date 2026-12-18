@@ -35,7 +35,7 @@
   };
 
   var S = load();
-  var duaIdx = dayOfYear(new Date()) % DUAS.length;
+  var duaIdx = dayOfYear(Date.now()) % DUAS.length;
   var fired = {};
   var suhoorFired = '';
   var drumPlaying = false;
@@ -53,57 +53,94 @@
   }
   function save() { try { localStorage.setItem('nour', JSON.stringify(S)); } catch (e) {} }
 
-  function dayOfYear(d) {
-    var start = new Date(d.getFullYear(), 0, 0);
-    return Math.floor((d - start) / 86400000);
+  // ---- time zone handling: times belong to the chosen place, not to the phone ----
+  var zoneCache = {};
+  function zoneName() {
+    if (S.place === 'فارسكور') return 'Africa/Cairo';
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo'; }
+    catch (e) { return 'Africa/Cairo'; }
+  }
+  function zoneOffset(tz, instant) {
+    if (!zoneCache) zoneCache = {};
+    var key = tz + '|' + Math.floor(instant / 900000);
+    if (zoneCache[key] !== undefined) return zoneCache[key];
+    var off = 0;
+    try {
+      var dtf = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour12: false,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      var p = {};
+      dtf.formatToParts(new Date(instant)).forEach(function (x) { p[x.type] = x.value; });
+      var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second);
+      off = asUTC - Math.floor(instant / 1000) * 1000;
+    } catch (e) { off = 0; }
+    zoneCache[key] = off;
+    return off;
+  }
+  function wall(instant) {
+    var sh = new Date(instant + zoneOffset(zoneName(), instant));
+    return { y: sh.getUTCFullYear(), mo: sh.getUTCMonth(), d: sh.getUTCDate(),
+             H: sh.getUTCHours(), M: sh.getUTCMinutes() };
+  }
+  /** a Date whose local calendar fields are the chosen place's date (safe for date maths) */
+  function zdate(instant) {
+    var w = wall(instant);
+    return new Date(w.y, w.mo, w.d, 12);
+  }
+  function dayOfYear(instant) {
+    var w = wall(instant);
+    var start = new Date(w.y, 0, 0);
+    return Math.floor((new Date(w.y, w.mo, w.d, 12) - start) / 86400000);
   }
   function ceilMin(ms) { return Math.ceil(ms / 60000) * 60000; }
-  function fmt(ms) {
-    var d = new Date(ms), h = d.getHours(), m = d.getMinutes();
+  function fmt(instant) {
+    var w = wall(instant), h = w.H, m = w.M;
     var h12 = h % 12; if (h12 === 0) h12 = 12;
     return h12 + ':' + (m < 10 ? '0' + m : m) + ' ' + (h < 12 ? 'ص' : 'م');
   }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
-  function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dayKey(instant) { var w = wall(instant); return w.y + '-' + (w.mo + 1) + '-' + w.d; }
 
-  function timesOf(date) {
+  function timesOf(instant) {
     var m = METHODS[S.method] || METHODS.egypt;
-    return P.compute(date.getFullYear(), date.getMonth() + 1, date.getDate(), S.lat, S.lon, m.f, m.i);
+    var w = wall(instant);
+    return P.compute(w.y, w.mo + 1, w.d, S.lat, S.lon, m.f, m.i);
   }
-  function todayTimes() { return timesOf(new Date()); }
-  function tomorrowTimes() { var d = new Date(); d.setDate(d.getDate() + 1); return timesOf(d); }
+  function todayTimes() { return timesOf(Date.now()); }
+  function tomorrowTimes() { return timesOf(Date.now() + 86400000); }
   function sixTimes(t) {
     return [ceilMin(t.fajr), ceilMin(t.sunrise), ceilMin(t.dhuhr), ceilMin(t.asr), ceilMin(t.maghrib), ceilMin(t.isha)];
   }
 
-  function hijriOf(date) { return P.hijri(date); }
-  function hijriText(date) {
-    var h = hijriOf(date);
+  function hijriOf(instant) { return P.hijri(zdate(instant)); }
+  function hijriText(instant) {
+    var h = hijriOf(instant);
     return h[2] + ' ' + HIJRI_MONTHS[h[1] - 1] + ' ' + h[0] + ' هـ';
   }
-  function gregorianText(date) {
-    return date.getDate() + ' ' + MONTHS[date.getMonth()] + ' ' + date.getFullYear();
+  function gregorianText(instant) {
+    var w = wall(instant);
+    return w.d + ' ' + MONTHS[w.mo] + ' ' + w.y;
   }
-  function ramadanDay(date) { var h = hijriOf(date); return h[1] === 9 ? h[2] : 0; }
-  function daysToRamadan(date) {
-    if (ramadanDay(date) > 0) return 0;
-    var d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  function ramadanDay(instant) { var h = hijriOf(instant); return h[1] === 9 ? h[2] : 0; }
+  function daysToRamadan(instant) {
+    if (ramadanDay(instant) > 0) return 0;
+    var d = zdate(instant);
     for (var i = 1; i <= 400; i++) {
       d.setDate(d.getDate() + 1);
-      var h = hijriOf(d);
+      var h = P.hijri(d);
       if (h[1] === 9 && h[2] === 1) return i;
     }
     return -1;
   }
-  function statusLine(date) {
-    var rd = ramadanDay(date);
+  function statusLine(instant) {
+    var rd = ramadanDay(instant);
     if (rd > 0) return 'اليوم ' + rd + ' من رمضان';
-    var n = daysToRamadan(date);
+    var n = daysToRamadan(instant);
     return n > 0 ? 'فاضل ' + n + ' يوم على رمضان' : '';
   }
 
   function countdown() {
-    var now = Date.now(), d = new Date(now);
+    var now = Date.now();
     var t = todayTimes();
     var fajr = ceilMin(t.fajr), maghrib = ceilMin(t.maghrib), imsaak = ceilMin(t.imsaak);
     var c = { label: '', target: 0, nextName: '', nextAt: 0 };
@@ -159,7 +196,7 @@
 
   // ---------- render ----------
   function renderStatic() {
-    var now = new Date();
+    var now = Date.now();
     document.getElementById('sub').innerHTML = hijriText(now) + ' • ' + gregorianText(now) +
       (statusLine(now) ? '<br>' + statusLine(now) : '');
     document.getElementById('placeName').textContent = S.place;
@@ -253,7 +290,7 @@
 
   function checkPrayers(now) {
     var at = sixTimes(todayTimes());
-    var key0 = dayKey(new Date(now));
+    var key0 = dayKey(now);
     for (var i = 0; i < at.length; i++) {
       if (i === 1) continue;
       var key = key0 + '|' + i;
@@ -267,10 +304,10 @@
 
   function checkSuhoor(now) {
     if (!S.suhoor.on) return;
-    var d = new Date(now);
-    var key = dayKey(d) + '|' + S.suhoor.h + ':' + S.suhoor.m;
+    var w = wall(now);
+    var key = dayKey(now) + '|' + S.suhoor.h + ':' + S.suhoor.m;
     if (suhoorFired === key) return;
-    if (d.getHours() === S.suhoor.h && d.getMinutes() === S.suhoor.m) {
+    if (w.H === S.suhoor.h && w.M === S.suhoor.m) {
       suhoorFired = key;
       startAlarm();
     }
