@@ -121,6 +121,29 @@
     var w = wall(instant);
     return w.d + ' ' + MONTHS[w.mo] + ' ' + w.y;
   }
+
+  function updateLastTen() {
+    var el = document.getElementById('ltText');
+    if (!el) return;
+    var now = new Date();
+    var day = ramadanDay(now.getTime());
+    var out = '';
+    if (day > 0) {
+      out = 'احنا في يوم ' + day + ' من رمضان.';
+      if (day >= 21) out += ' دي من العشر الأواخر — التماس ليلة القدر في الليالي الوترية.';
+    } else {
+      out = 'إحنا مش في رمضان دلوقتي — التنبيهات بترجع مع رمضان.';
+    }
+    var odd = [21,23,25,27,29,30], next = null;
+    for (var k = 0; k < 90 && !next; k++) {
+      var d = new Date(now.getTime() + k * 86400000);
+      var h = hijriOf(d.getTime());
+      if (h[1] === 9 && odd.indexOf(h[2]) >= 0) next = d;
+    }
+    if (next) out += ' أقرب ليلة وترية: ' + next.getDate() + '/' + (next.getMonth() + 1) + '.';
+    el.textContent = out;
+  }
+
   function ramadanDay(instant) { var h = hijriOf(instant); return h[1] === 9 ? h[2] : 0; }
   function daysToRamadan(instant) {
     if (ramadanDay(instant) > 0) return 0;
@@ -224,6 +247,7 @@
   }
 
   function renderDua() {
+    updateLastTen();
     var d = DUAS[duaIdx % DUAS.length];
     document.getElementById('duaText').textContent = d[0];
     document.getElementById('duaSrc').textContent = d[1];
