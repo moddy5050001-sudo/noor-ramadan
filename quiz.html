@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مسابقة رمضان · نور رمضان</title>
+<meta name="theme-color" content="#0A1026">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --bg:#0A1026; --card:#141F38; }
+  html, body { background:#0A1026; }
+  .qz-wrap { max-width: 640px; margin: 0 auto; padding: 14px 16px 48px; }
+  .qz-wrap h1 { font-size: 22px; color: var(--gold,#D9B65A); text-align: center; margin: 6px 0 4px; }
+  .qz-prog { text-align: center; font-size: 12px; color: #B9D3C6; margin-bottom: 14px; }
+  .qz-q { font-size: 18px; font-weight: 700; color: #F3EFE4; line-height: 1.9; margin: 10px 0 16px; }
+  .qz-opt { display: block; width: 100%; text-align: center; padding: 14px; margin-bottom: 9px;
+            background: #141F38; color: #F3EFE4; border: 1px solid rgba(217,182,90,.25);
+            border-radius: 12px; font-size: 15px; font-family: inherit; }
+  .qz-opt.ok { background: #1E6B45; border-color: #1E6B45; }
+  .qz-opt.no { background: #6B1E28; border-color: #6B1E28; }
+  .qz-res { font-size: 14px; margin: 8px 0 2px; }
+  .qz-src { font-size: 11.5px; color: #8FAFA0; margin-bottom: 14px; }
+  .qz-next { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: var(--gold,#D9B65A);
+             color: #0A1020; font-weight: 700; font-size: 15px; font-family: inherit; margin-top: 6px; }
+  .qz-back { display: block; text-align: center; margin-top: 22px; color: var(--gold,#D9B65A); }
+</style>
+</head>
+<body>
+<div class="qz-wrap">
+  <h1>مسابقة رمضان</h1>
+  <div id="area"><p class="qz-prog">بحمّل الأسئلة…</p></div>
+  <a class="qz-back" href="index.html">رجوع للرئيسية</a>
+</div>
+<script>
+(function () {
+  var area = document.getElementById('area'), all = [], set = [], i = 0, score = 0, locked = false;
+  function el(t, c, s) { var e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; }
+  function start() {
+    area.innerHTML = '';
+    var d = new Date(), seed = d.getFullYear() * 1000 + Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+    var pool = all.slice(), rnd = seed;
+    function rndNext() { rnd = (rnd * 1103515245 + 12345) & 0x7fffffff; return rnd; }
+    set = []; i = 0; score = 0;
+    while (set.length < 10 && pool.length) set.push(pool.splice(rndNext() % pool.length, 1)[0]);
+    show();
+  }
+  function show() {
+    area.innerHTML = '';
+    locked = false;
+    if (i >= set.length) return finish();
+    var q = set[i];
+    area.appendChild(el('div', 'qz-prog', 'سؤال ' + (i + 1) + ' من ' + set.length + '  •  نتيجتك ' + score));
+    area.appendChild(el('div', 'qz-q', q.q));
+    q.o.forEach(function (opt, k) {
+      var b = el('button', 'qz-opt', opt);
+      b.onclick = function () {
+        if (locked) return; locked = true;
+        var ok = (k === q.c);
+        if (ok) { score++; b.className = 'qz-opt ok'; } else { b.className = 'qz-opt no'; }
+        area.querySelectorAll('.qz-opt')[q.c].className = 'qz-opt ok';
+        var r = el('div', 'qz-res', ok ? 'صح' : ('الإجابة الصح: ' + q.o[q.c]));
+        r.style.color = ok ? '#7FD6A6' : '#E8A0A8';
+        area.appendChild(r);
+        area.appendChild(el('div', 'qz-src', 'المصدر: ' + q.src));
+        var n = el('button', 'qz-next', (i + 1 < set.length) ? 'السؤال اللي بعده' : 'شوف النتيجة');
+        n.onclick = function () { i++; show(); };
+        area.appendChild(n);
+      };
+      area.appendChild(b);
+    });
+  }
+  function finish() {
+    area.innerHTML = '';
+    area.appendChild(el('div', 'qz-q', 'نتيجتك: ' + score + ' من ' + set.length));
+    var m = el('div', 'qz-prog', score >= 8 ? 'ما شاء الله. عشرة جديدة بكرة.' : 'عادي، عشرة جديدة بكرة وجرّب تاني.');
+    area.appendChild(m);
+    var again = el('button', 'qz-next', 'ابدأ من الأول');
+    again.onclick = start;
+    area.appendChild(again);
+  }
+  fetch('quiz.json').then(function (r) { return r.json(); }).then(function (d) { all = d; start(); })
+    .catch(function () { area.innerHTML = '<p class="qz-prog">مش قادر أحمّل الأسئلة. جرّب تحديث الصفحة.</p>'; });
+})();
+</script>
+</body>
+</html>
