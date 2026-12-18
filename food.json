@@ -121,7 +121,10 @@
    "رتّب الرولات في حلة فوق ورق عنب أو شرائح بطاطس عشان ماتلزقش، وضيف الشوربة والسمنة.",
    "حط طبق تقيل فوق المحشي، واطبخ على نار هادية ساعة، وضيف عصير الليمون في آخر ١٠ دقايق."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Kritzolina",
+  "photo_lic": "CC BY-SA 4.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Vorspeise_mit_Dolma_und_Tzatziki.jpg"
  },
  {
   "id": "r05",
@@ -278,7 +281,10 @@
    "اخلط الزبادي مع التوم والنعناع والملح والفلفل.",
    "ضيف الخيار وقلّب، وزوّق بزيت الزيتون والنعناع."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Vegan Feast Catering",
+  "photo_lic": "CC BY 2.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Tzatiki_(3656301454).jpg"
  },
  {
   "id": "r11",
@@ -344,7 +350,10 @@
    "ضيف الطماطم المبشورة والصلصة والملح والكمون.",
    "سيبها تتسبك على نار هادية ١٥ دقيقة لحد ما تتماسك."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Dennis Klein klein2",
+  "photo_lic": "CC0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Fresh_Tomato_Sauce_(Unsplash).jpg"
  },
  {
   "id": "r14",
@@ -386,7 +395,10 @@
    "ضيف السكر وقلّب لحد ما يدوب، وضيف ماء بارد لحد القوام اللي تحبه.",
    "برّده في التلاجة وقدّمه مع تلج."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Gunawan Kartapranata",
+  "photo_lic": "CC BY-SA 4.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Es_Asem_Jawa_(Javanese_Tamarind_Juice).jpg"
  },
  {
   "id": "r16",
@@ -409,7 +421,10 @@
    "انقع المشمش والقراصيا في ماء دافئ، وضيفهم للخليط.",
    "ضيف السكر وقلّب، وبرّده، وزوّق بالمكسرات قبل التقديم."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "E4024",
+  "photo_lic": "CC BY-SA 4.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Apricot,_plum_and_raisin_ho%C5%9Faf.jpg"
  },
  {
   "id": "r17",
@@ -1207,7 +1222,10 @@
    "دوب النشا في شوية لبن بارد وضيفه مع التقليب لحد ما الخليط يغلظ.",
    "ضيف الفانيلا، اسكبه في كاسات، وسيبه يبرد في التلاجة ورشّ قرفة قبل التقديم."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "stu_spivack",
+  "photo_lic": "CC BY-SA 2.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Rice_pudding_bowl.jpg"
  },
  {
   "id": "r48",
