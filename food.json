@@ -1108,7 +1108,10 @@
    "اسكب المحلول البارد لحد ما يغطي اللفت وسكّر البرطمان.",
    "سيبه في مكان دافي يومين وبعدين حطه في التلاجة."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "gran",
+  "photo_lic": "CC BY 3.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Pickled_turnip_ready.JPG"
  },
  {
   "id": "r43",
