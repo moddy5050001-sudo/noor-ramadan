@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة الزكاة · نور رمضان</title>
+<meta name="theme-color" content="#0A1026">
+<link rel="stylesheet" href="style.css">
+<style>
+  .zk-wrap { max-width: 720px; margin: 0 auto; padding: 14px 16px 48px; }
+  .zk-wrap h1 { font-size: 22px; color: var(--gold,#D9B65A); text-align: center; margin: 6px 0 6px; }
+  .zk-wrap .sub { font-size: 12px; color: #B9D3C6; text-align: center; margin: 0 0 16px; }
+  .zk-wrap h2 { font-size: 15px; color: var(--gold,#D9B65A); margin: 20px 0 6px; }
+  .zk-wrap label { display: block; font-size: 12px; color: #B9D3C6; margin: 10px 0 4px; }
+  .zk-wrap input { width: 100%; box-sizing: border-box; padding: 11px 12px; font-size: 15px;
+                   background: #141F38; color: #F3EFE4; border: 1px solid rgba(217,182,90,.25);
+                   border-radius: 10px; font-family: inherit; }
+  .zk-row { display: flex; gap: 8px; margin: 10px 0 4px; }
+  .zk-row button { flex: 1; padding: 10px; border-radius: 10px; font-size: 12.5px; font-family: inherit;
+                   background: #141F38; color: #F3EFE4; border: 1px solid rgba(217,182,90,.25); }
+  .zk-row button.on { background: #1D2A4A; border-color: var(--gold,#D9B65A); color: var(--gold,#D9B65A); }
+  #go { width: 100%; margin-top: 18px; padding: 13px; border-radius: 12px; border: 0;
+        background: var(--gold,#D9B65A); color: #0A1020; font-size: 15px; font-weight: 700; font-family: inherit; }
+  #out { margin-top: 16px; font-size: 13px; line-height: 2; color: #F3EFE4; white-space: pre-wrap; }
+  .zk-note { margin-top: 22px; font-size: 11.5px; line-height: 1.9; color: #8FAFA0; }
+  .zk-back { display: block; text-align: center; margin-top: 24px; color: var(--gold,#D9B65A); }
+</style>
+</head>
+<body>
+<div class="zk-wrap">
+  <h1>حاسبة الزكاة</h1>
+  <p class="sub">اكتب الأرقام اللي عندك، والحاسبة تطلعلك الوعاء والنصاب والـ٢٫٥٪ بالخطوات.</p>
+
+  <h2>الفلوس اللي معاك</h2>
+  <label>نقدية وأرصدة في البنوك (جنيه)</label>
+  <input id="cash" inputmode="decimal" placeholder="0">
+
+  <h2>الذهب</h2>
+  <label>الوزن بالجرام</label>
+  <input id="goldW" inputmode="decimal" placeholder="0">
+  <label>سعر جرام الذهب بالعيار اللي عندك (جنيه)</label>
+  <input id="goldP" inputmode="decimal" placeholder="0">
+
+  <h2>الفضة</h2>
+  <label>الوزن بالجرام</label>
+  <input id="silW" inputmode="decimal" placeholder="0">
+  <label>سعر جرام الفضة (جنيه)</label>
+  <input id="silP" inputmode="decimal" placeholder="0">
+
+  <h2>ليه عند الناس واستثمارات</h2>
+  <label>فلوس لك عند الناس (جنيه)</label>
+  <input id="owed" inputmode="decimal" placeholder="0">
+  <label>أسهم وصناديق واستثمارات (جنيه)</label>
+  <input id="inv" inputmode="decimal" placeholder="0">
+
+  <h2>اللي عليك</h2>
+  <label>ديون وأقساط والتزامات قريبة (جنيه)</label>
+  <input id="debts" inputmode="decimal" placeholder="0">
+
+  <h2>النصاب</h2>
+  <div class="zk-row">
+    <button id="bGold" class="on">نصاب الذهب ٨٥ جرام</button>
+    <button id="bSilver">نصاب الفضة ٥٩٥ جرام</button>
+  </div>
+  <p class="sub" style="text-align:right;margin:6px 0 0">النصاب بيتحسب بسعر الجرام اللي كتبته فوق، ومفيش أي سعر بيتحمّل من النت — الأرقام كلها من عندك.</p>
+
+  <button id="go">احسب</button>
+  <div id="out"></div>
+
+  <p class="zk-note">دي حاسبة حسابية بس، مش فتوى. التفاصيل بتاعت حالتك (زي الذهب المستعمل، أو الفلوس اللي بتتحرك خلال السنة، أو الديون اللي بتحل في وقت) اسأل فيها شيخ تثق فيه. المذاهب الأربعة بيختلفوا في تفاصيل كتير، والحاسبة دي ما بتحكمش في حاجة منهم.</p>
+  <a class="zk-back" href="index.html">رجوع للرئيسية</a>
+</div>
+<script>
+(function () {
+  var silver = false;
+  var $ = function (id) { return document.getElementById(id); };
+  var bG = $('bGold'), bS = $('bSilver');
+  bG.onclick = function () { silver = false; bG.classList.add('on'); bS.classList.remove('on'); calc(); };
+  bS.onclick = function () { silver = true; bS.classList.add('on'); bG.classList.remove('on'); calc(); };
+  function n(id) {
+    var v = $(id).value.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+                       .replace(/٫/g, '.').replace(/,/g, '');
+    var x = parseFloat(v);
+    return isNaN(x) ? 0 : x;
+  }
+  function f(v) { return Math.round(v).toLocaleString('en-US'); }
+  function calc() {
+    var c = n('cash'), gw = n('goldW'), gp = n('goldP'), sw = n('silW'), sp = n('silP');
+    var o = n('owed'), i = n('inv'), d = n('debts');
+    var goldVal = gw * gp, silVal = sw * sp;
+    var base = c + goldVal + silVal + o + i - d;
+    if (base < 0) base = 0;
+    var nisab = silver ? 595 * sp : 85 * gp;
+    var line = silver ? ('النصاب (الفضة): ٥٩٥ × ' + f(sp) + ' = ' + f(nisab) + ' جنيه')
+                      : ('النصاب (الذهب): ٨٥ × ' + f(gp) + ' = ' + f(nisab) + ' جنيه');
+    var s = 'الوعاء:\n';
+    s += 'نقدية ' + f(c) + ' + ذهب ' + f(goldVal) + ' + فضة ' + f(silVal) +
+         ' + لك عند الناس ' + f(o) + ' + استثمارات ' + f(i) + ' − اللي عليك ' + f(d) +
+         ' = ' + f(base) + ' جنيه\n\n' + line + '\n\n';
+    if (gp <= 0 && !silver) s += 'محتاج تكتب سعر جرام الذهب عشان النصاب يتحسب.';
+    else if (sp <= 0 && silver) s += 'محتاج تكتب سعر جرام الفضة عشان النصاب يتحسب.';
+    else if (base >= nisab) {
+      s += 'الوعاء أكبر من النصاب، يعني عليه زكاة.\n';
+      s += 'الزكاة: ' + f(base) + ' × ٢٫٥٪ = ' + f(base * 0.025) + ' جنيه';
+    } else {
+      s += 'الوعاء أقل من النصاب، فمفيش زكاة على الأرقام دي.\n';
+      s += 'الفارق للنصاب: ' + f(nisab - base) + ' جنيه';
+    }
+    $('out').textContent = s;
+  }
+  $('go').onclick = calc;
+  ['cash','goldW','goldP','silW','silP','owed','inv','debts'].forEach(function (id) {
+    $(id).addEventListener('input', calc);
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أكلات رمضان · نور رمضان</title>
+<meta name="theme-color" content="#0A1026">
+<link rel="stylesheet" href="style.css">
+<style>
+  .fd-wrap { max-width: 720px; margin: 0 auto; padding: 12px 14px 40px; }
+  .fd-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .fd-head h1 { flex: 1; text-align: center; font-size: 20px; color: var(--gold, #D9B65A); margin: 0; }
+  .fd-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .fd-tabs button { flex: 1 1 30%; font-size: 12px; padding: 8px 6px; }
+  .fd-card { background: rgba(26,45,82,.72); border: 1px solid rgba(217,182,90,.22);
+             border-radius: 16px; padding: 10px; margin: 8px 0; display: flex; gap: 10px;
+             align-items: center; cursor: pointer; }
+  .fd-card img, .fd-card .noph { width: 96px; height: 66px; object-fit: cover; border-radius: 10px;
+             background: #101A33; flex: 0 0 auto; }
+  .fd-card .noph { display: flex; align-items: center; justify-content: center; color: #D9B65A; font-size: 11px; }
+  .fd-card .t { flex: 1; }
+  .fd-card .t b { font-size: 15px; font-weight: 600; }
+  .fd-card .t span { display: block; color: #B9D3C6; font-size: 11px; margin-top: 3px; }
+  .fd-card.fd-day { border: 1px solid rgba(217,182,90,.35); display: block; }
+  .fd-card.fd-day .t { width: 100%; }
+  .fd-card.fd-day .t b { display: block; margin-top: 8px; font-size: 17px; }
+  .fd-card.fd-day .t span { display: block; color: #B9D3C6; font-size: 12px; margin-top: 2px; }
+  .fd-day .lbl { color: #D9B65A; font-size: 12px; margin-bottom: 6px; }
+  .fd-hero { width: 100%; height: 190px; object-fit: cover; border-radius: 14px; background: #101A33; }
+  .fd-hero.noph { display: flex; align-items: center; justify-content: center; color: #D9B65A; font-size: 22px; }
+  .fd-credit { color: #8FAFA0; font-size: 10px; text-align: center; margin-top: 4px; }
+  .fd-ing { list-style: none; padding: 0; margin: 0; background: rgba(26,45,82,.6);
+            border: 1px solid rgba(217,182,90,.18); border-radius: 14px; padding: 10px 14px; }
+  .fd-ing li { padding: 4px 0; font-size: 14px; }
+  .fd-ing li:before { content: "•"; color: #D9B65A; margin-inline-end: 8px; }
+  .fd-step { display: flex; gap: 10px; margin: 8px 0; align-items: flex-start; }
+  .fd-step .n { background: #D9B65A; color: #08160F; border-radius: 50%; width: 24px; height: 24px;
+                display: flex; align-items: center; justify-content: center; font-size: 12px; flex: 0 0 auto; }
+  .fd-step .s { font-size: 14px; line-height: 1.7; }
+  h2.fd { color: #D9B65A; font-size: 16px; margin: 16px 0 6px; }
+</style>
+</head>
+<body class="theme-night">
+<div class="fd-wrap">
+  <div class="fd-head">
+    <a class="pill" href="index.html">رجوع</a>
+    <h1>أكلات رمضان</h1>
+    <span style="width:64px"></span>
+  </div>
+  <div id="view"></div>
+</div>
+<script>
+(function () {
+  var CATS = [["main","أكلات رئيسية"],["suhoor","سحور"],["salad","سلطات"],
+              ["sauce","صوصات"],["drink","مشروبات"],["sweet","حلويات"]];
+  var recs = [], byId = {}, cat = "main";
+  var view = document.getElementById("view");
+
+  function photo(r, cls) {
+    if (r.has_photo) return '<img class="' + cls + '" src="food_' + r.id + '.jpg" alt="' + r.name + '">';
+    if (cls === 'fd-hero') return '';
+    return '<div class="' + cls + ' noph">' + r.name + '</div>';
+  }
+
+  function showList() {
+    var day = recs[Math.floor(Date.now() / 86400000) % recs.length];
+    var html = '<div class="fd-card fd-day" data-id="' + day.id + '"><div class="t"><div class="lbl">اقتراح النهاردة</div>' +
+      photo(day, 'fd-hero') + '<b>' + day.name + '</b><span>' + day.sub + '</span></div></div>';
+    html += '<div class="fd-tabs">';
+    CATS.forEach(function (c) {
+      html += '<button class="pill' + (c[0] === cat ? ' on' : '') + '" data-cat="' + c[0] + '">' + c[1] + '</button>';
+    });
+    html += '</div>';
+    recs.filter(function (r) { return r.cat === cat; }).forEach(function (r) {
+      html += '<div class="fd-card" data-id="' + r.id + '">' + photo(r, '') +
+              '<div class="t"><b>' + r.name + '</b><span>' + r.minutes + ' دقيقة، ' + r.serves + ' أفراد</span></div></div>';
+    });
+    view.innerHTML = html;
+    bind();
+    window.scrollTo(0, 0);
+  }
+
+  function showRecipe(id) {
+    var r = byId[id];
+    var html = photo(r, 'fd-hero');
+    if (r.has_photo) html += '<div class="fd-credit">الصورة: ' + r.photo_artist + '، ' + r.photo_lic + '، من ويكيميديا كومنز</div>';
+    html += '<h2 style="color:#D9B65A;font-size:21px;margin:12px 0 2px">' + r.name + '</h2>';
+    html += '<p style="color:#B9D3C6;font-size:13px;margin:0 0 4px">' + r.sub + '</p>';
+    html += '<p style="color:#B9D3C6;font-size:12px;margin:0 0 6px">' + r.minutes + ' دقيقة، ' + r.serves + ' أفراد</p>';
+    html += '<h2 class="fd">المقادير</h2><ul class="fd-ing">';
+    r.ings.forEach(function (s) { html += '<li>' + s + '</li>'; });
+    html += '</ul><h2 class="fd">الطريقة</h2>';
+    r.steps.forEach(function (s, i) {
+      html += '<div class="fd-step"><div class="n">' + (i + 1) + '</div><div class="s">' + s + '</div></div>';
+    });
+    html += '<p style="margin-top:18px"><a class="pill" href="#" id="backList">رجوع لكل الأكلات</a></p>';
+    view.innerHTML = html;
+    document.getElementById('backList').addEventListener('click', function (e) { e.preventDefault(); showList(); });
+    window.scrollTo(0, 0);
+  }
+
+  function bind() {
+    Array.prototype.forEach.call(view.querySelectorAll('[data-cat]'), function (b) {
+      b.addEventListener('click', function () { cat = b.getAttribute('data-cat'); showList(); });
+    });
+    Array.prototype.forEach.call(view.querySelectorAll('[data-id]'), function (b) {
+      b.addEventListener('click', function () { showRecipe(b.getAttribute('data-id')); });
+    });
+  }
+
+  fetch('food.json').then(function (r) { return r.json(); }).then(function (data) {
+    recs = data;
+    recs.forEach(function (r) { byId[r.id] = r; });
+    showList();
+  }).catch(function () {
+    view.innerHTML = '<p>مش قادر أحمّل الوصفات. جرّب تحديث الصفحة.</p>';
+  });
+})();
+</script>
+<p style="text-align:center;font-size:12px;color:#8FAFA0;margin:26px 0 10px"><a href="about.html" style="color:#B9D3C6">حول البرنامج والحقوق</a> · <a href="zakat.html" style="color:#B9D3C6">حاسبة الزكاة</a></p>
+</body>
+</html>
