@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نور رمضان</title>
+<meta name="theme-color" content="#071E17">
+<meta name="description" content="مواقيت الصلاة، عدّاد الفطار والسحور، منبه السحور، دعاء اليوم وختمة القرآن.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="نور رمضان">
+<meta property="og:type" content="website">
+<meta property="og:title" content="نور رمضان">
+<meta property="og:description" content="مواقيت الصلاة، عدّاد الفطار والسحور، منبه السحور، دعاء اليوم وختمة القرآن.">
+<meta property="og:image" content="og.png">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>نور رمضان</h1>
+    <p class="sub" id="sub">—</p>
+  </header>
+
+  <section class="card count-card">
+    <div class="label" id="cdLabel">باقي على الفطار</div>
+    <div class="big" id="count">--:--:--</div>
+    <div class="muted" id="cdTarget">—</div>
+    <div class="next" id="cdNext">—</div>
+  </section>
+
+  <section class="card">
+    <h2>مواقيت الصلاة · <span id="placeName">فارسكور</span></h2>
+    <p class="tiny" id="methodNote">طريقة المساحة المصرية · محسوبة على جهازك بدون إنترنت</p>
+    <ul class="prayers" id="prayers"></ul>
+    <p class="tiny" id="imsak">—</p>
+  </section>
+
+  <section class="card">
+    <h2>الختمة</h2>
+    <p class="khatma-info" id="khatmaInfo">—</p>
+    <div class="bar"><span id="khatmaBar"></span></div>
+    <p class="tiny">دوس على الجزء اللي خلصته</p>
+    <div class="juz" id="juzGrid"></div>
+  </section>
+
+  <section class="card">
+    <h2>دعاء اليوم</h2>
+    <p class="dua" id="duaText">—</p>
+    <p class="tiny" id="duaSrc">—</p>
+    <button class="pill" id="nextDua">دعاء تاني</button>
+  </section>
+
+  <section class="card">
+    <h2>الإعدادات</h2>
+
+    <p class="rowlabel">المكان</p>
+    <div class="row">
+      <button class="pill" id="btnFaraskour">فارسكور</button>
+      <button class="pill" id="btnHere">موقعي الحالي</button>
+    </div>
+    <p class="tiny" id="locNote">—</p>
+
+    <p class="rowlabel">طريقة الحساب</p>
+    <select id="method">
+      <option value="egypt">المساحة المصرية (فجر ١٩.٥ / عشاء ١٧.٥)</option>
+      <option value="mwl">رابطة العالم الإسلامي (١٨ / ١٧)</option>
+      <option value="isna">أمريكا الشمالية (١٥ / ١٥)</option>
+    </select>
+
+    <p class="rowlabel">صوت الأذان</p>
+    <select id="adhan">
+      <option value="silent">صامت</option>
+      <option value="chime1">نغمة أذان</option>
+      <option value="chime2">جرس</option>
+    </select>
+    <div class="row">
+      <button class="pill" id="btnTestAdhan">جرّب الصوت</button>
+      <button class="pill" id="btnNotify">اسمح بالإشعارات</button>
+    </div>
+
+    <p class="rowlabel">منبه السحور</p>
+    <div class="row">
+      <input type="time" id="suhoorTime" value="03:30">
+      <button class="pill" id="btnSuhoor">المنبه: مقفول</button>
+    </div>
+    <div class="row">
+      <button class="pill" id="btnTestDrum">جرّب الطبل</button>
+      <button class="pill" id="btnAutoSuhoor">قبل الإمساك بنص ساعة</button>
+    </div>
+    <p class="tiny">منبه السحور في نسخة الويب بيشتغل والبرنامج مفتوح قدامك بس. اللي عايز يصحى بيه وهو نايم يستعمل نسخة الأندرويد أو منبه الموبايل.</p>
+
+    <p class="rowlabel">تثبيت على الشاشة</p>
+    <p class="tiny">آيفون: زرار المشاركة في سفاري ← «إضافة إلى الشاشة الرئيسية». أندرويد: من قائمة كروم ← «تثبيت التطبيق». بعد كده بيفتح زي التطبيق وبيشتغل بدون إنترنت.</p>
+  </section>
+
+  <footer>محمد قوطه</footer>
+</div>
+
+<div class="alarm" id="alarmBar" hidden>
+  <div>وقت السحور · اصحى يا نايم… ادعي ربك</div>
+  <button class="pill solid" id="btnStopAlarm">إيقاف</button>
+</div>
+
+<audio id="auChime1" src="chime1.ogg" preload="auto"></audio>
+<audio id="auChime2" src="chime2.ogg" preload="auto"></audio>
+<audio id="auDrum" src="drum.ogg" preload="auto" loop></audio>
+<script src="prayer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
