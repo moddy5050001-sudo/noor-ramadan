@@ -198,7 +198,7 @@
   // ---------- render ----------
   function renderStatic() {
     var now = Date.now();
-    document.getElementById('sub').innerHTML = hijriText(now) + ' • ' + gregorianText(now) +
+    document.getElementById('sub').innerHTML = hijriText(now) + '، ' + gregorianText(now) +
       (statusLine(now) ? '<br>' + statusLine(now) : '');
     document.getElementById('placeName').textContent = S.place;
     document.getElementById('methodNote').textContent =
