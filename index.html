@@ -73,10 +73,18 @@
       <option value="isna">أمريكا الشمالية (١٥ / ١٥)</option>
     </select>
 
+    <p class="rowlabel">الخلفية</p>
+    <div class="row" id="themeRow">
+      <button class="pill" data-theme="green">أخضر غامق</button>
+      <button class="pill" data-theme="navy">كحلي وذهبي</button>
+      <button class="pill" data-theme="night">ليل رمضان وفوانيس</button>
+    </div>
+
     <p class="rowlabel">صوت الأذان</p>
     <select id="adhan">
       <option value="silent">صامت</option>
-      <option value="chime1">نغمة أذان</option>
+      <option value="adhan">أذان كامل</option>
+      <option value="chime1">نغمة</option>
       <option value="chime2">جرس</option>
     </select>
     <div class="row">
@@ -109,7 +117,8 @@
 
 <audio id="auChime1" src="chime1.ogg" preload="auto"></audio>
 <audio id="auChime2" src="chime2.ogg" preload="auto"></audio>
-<audio id="auDrum" src="drum.ogg" preload="auto" loop></audio>
+<audio id="auDrum" src="drum2.ogg" preload="auto" loop></audio>
+<audio id="auAdhan" src="adhan.ogg" preload="auto"></audio>
 <script src="prayer.js"></script>
 <script src="app.js"></script>
 </body>
