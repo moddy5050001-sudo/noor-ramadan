@@ -58,7 +58,8 @@
 
   function photo(r, cls) {
     if (r.has_photo) return '<img class="' + cls + '" src="food_' + r.id + '.jpg" alt="' + r.name + '">';
-    return '<div class="' + cls + ' noph">' + (cls === 'fd-hero' ? '' : r.name) + '</div>';
+    if (cls === 'fd-hero') return '';
+    return '<div class="' + cls + ' noph">' + r.name + '</div>';
   }
 
   function showList() {
