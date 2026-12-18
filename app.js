@@ -287,6 +287,38 @@
       : 'الإحداثيات: ' + S.lat.toFixed(3) + ' شمال، ' + S.lon.toFixed(3) + ' شرق';
   }
 
+  // ---- current temperature (Open-Meteo, no key) and battery ----
+  var wxTemp = null;
+  var wxBatt = null;
+
+  function loadTemp() {
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + S.lat + '&longitude=' + S.lon +
+      '&current=temperature_2m&timezone=auto';
+    fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      var v = j && j.current && j.current.temperature_2m;
+      wxTemp = (typeof v === 'number') ? Math.round(v) : null;
+      renderWx();
+    }).catch(function () { wxTemp = null; renderWx(); });
+  }
+
+  function loadBattery() {
+    if (!navigator.getBattery) return;
+    navigator.getBattery().then(function (b) {
+      var upd = function () { wxBatt = Math.round(b.level * 100); renderWx(); };
+      upd();
+      b.addEventListener('levelchange', upd);
+    }).catch(function () {});
+  }
+
+  function renderWx() {
+    var el = document.getElementById('wx');
+    if (!el) return;
+    var parts = [];
+    parts.push(wxTemp === null ? '—' : wxTemp + '°');
+    if (wxBatt !== null) parts.push('بطارية ' + wxBatt + '%');
+    el.textContent = parts.join('  ·  ');
+  }
+
   function tick() {
     var now = Date.now();
     var c = countdown();
@@ -329,7 +361,7 @@
   // ---------- events ----------
   document.getElementById('nextDua').onclick = function () { duaIdx++; renderDua(); };
   document.getElementById('btnFaraskour').onclick = function () {
-    S.lat = 31.35; S.lon = 31.75; S.place = 'فارسكور'; save(); renderStatic(); tick();
+    S.lat = 31.35; S.lon = 31.75; S.place = 'فارسكور'; save(); renderStatic(); tick(); loadTemp();
   };
   document.getElementById('btnHere').onclick = function () {
     if (!navigator.geolocation) { alert('المتصفح ده مش بيدعم تحديد الموقع'); return; }
@@ -343,7 +375,7 @@
     S.lat = lat; S.lon = lon; S.place = 'موقعك الحالي';
     var inEgypt = lat > 22 && lat < 32 && lon > 24 && lon < 36.5;
     if (!inEgypt && S.method === 'egypt') S.method = 'mwl';
-    save(); renderStatic(); tick();
+    save(); renderStatic(); tick(); loadTemp();
   }
   document.getElementById('method').onchange = function () { S.method = this.value; save(); renderStatic(); tick(); };
   (function () {
@@ -405,7 +437,10 @@
   applyTheme();
   renderStatic();
   tick();
+  loadTemp();
+  loadBattery();
   setInterval(tick, 1000);
+  setInterval(loadTemp, 15 * 60 * 1000);
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
