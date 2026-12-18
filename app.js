@@ -29,7 +29,7 @@
   ];
 
   var DEFAULT = {
-    lat: 31.35, lon: 31.75, place: 'فارسكور', method: 'egypt', adhan: 'chime1',
+    lat: 31.35, lon: 31.75, place: 'فارسكور', method: 'egypt', adhan: 'adhan', theme: 'night',
     suhoor: { on: false, h: 3, m: 30 },
     khatma: '000000000000000000000000000000', seen: false
   };
@@ -159,6 +159,7 @@
   var au = {
     chime1: document.getElementById('auChime1'),
     chime2: document.getElementById('auChime2'),
+    adhan: document.getElementById('auAdhan'),
     drum: document.getElementById('auDrum')
   };
   function playSound(which) {
@@ -262,7 +263,19 @@
     }
   }
 
+  function applyTheme() {
+    document.body.className = 'theme-' + (S.theme || 'night');
+    var row = document.getElementById('themeRow');
+    if (row) {
+      for (var i = 0; i < row.children.length; i++) {
+        var b = row.children[i];
+        b.className = 'pill' + (b.getAttribute('data-theme') === (S.theme || 'night') ? ' on' : '');
+      }
+    }
+  }
+
   function renderSettings() {
+    applyTheme();
     document.getElementById('method').value = S.method;
     document.getElementById('adhan').value = S.adhan;
     document.getElementById('suhoorTime').value = pad(S.suhoor.h) + ':' + pad(S.suhoor.m);
@@ -333,8 +346,23 @@
     save(); renderStatic(); tick();
   }
   document.getElementById('method').onchange = function () { S.method = this.value; save(); renderStatic(); tick(); };
+  (function () {
+    var row = document.getElementById('themeRow');
+    for (var i = 0; i < row.children.length; i++) {
+      (function (btn) {
+        btn.onclick = function () {
+          S.theme = btn.getAttribute('data-theme');
+          save();
+          applyTheme();
+        };
+      })(row.children[i]);
+    }
+  })();
   document.getElementById('adhan').onchange = function () { S.adhan = this.value; save(); playSound(S.adhan); };
-  document.getElementById('btnTestAdhan').onclick = function () { playSound(S.adhan === 'silent' ? 'chime1' : S.adhan); };
+  document.getElementById('btnTestAdhan').onclick = function () {
+    if (S.adhan === 'silent') { playSound('chime1'); return; }
+    playSound(S.adhan);
+  };
   document.getElementById('btnNotify').onclick = function () {
     if (!window.Notification) { alert('المتصفح ده مش بيدعم الإشعارات'); return; }
     Notification.requestPermission();
@@ -374,6 +402,7 @@
     }
   }
 
+  applyTheme();
   renderStatic();
   tick();
   setInterval(tick, 1000);
