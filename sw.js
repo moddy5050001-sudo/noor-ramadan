@@ -1,4 +1,4 @@
-var CACHE = 'nour-ramadan-v1';
+var CACHE = 'nour-ramadan-v2';
 var FILES = ['./', 'index.html', 'style.css', 'prayer.js', 'app.js', 'manifest.webmanifest',
   'chime1.ogg', 'chime2.ogg', 'drum.ogg',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'og.png'];
