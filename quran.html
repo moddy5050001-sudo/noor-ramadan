@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>القرآن الكريم · نور رمضان</title>
+<meta name="theme-color" content="#0A1026">
+<link rel="stylesheet" href="style.css">
+<style>
+  .qn-wrap { max-width: 720px; margin: 0 auto; padding: 12px 14px 40px; }
+  .qn-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .qn-head h1 { flex: 1; text-align: center; font-size: 20px; color: var(--gold, #D9B65A); margin: 0; }
+  .qn-tabs { display: flex; gap: 8px; margin: 10px 0; }
+  .qn-tabs button { flex: 1; }
+  .qn-list { list-style: none; margin: 0; padding: 0; }
+  .qn-list li { display: flex; align-items: center; gap: 10px; padding: 11px 4px;
+                border-bottom: 1px solid rgba(217,182,90,.18); cursor: pointer; }
+  .qn-list li .n { width: 30px; color: #B9D3C6; font-size: 13px; }
+  .qn-list li .name { flex: 1; font-size: 15px; }
+  .qn-list li .c { color: #B9D3C6; font-size: 11px; }
+  .qn-read { line-height: 2.1; font-size: 21px; }
+  .qn-basmala { text-align: center; color: #D9B65A; font-size: 17px; margin: 8px 0; }
+  .qn-ayah { cursor: default; }
+  .qn-mark { color: #D9B65A; font-size: .8em; }
+  #qnSearch { width: 100%; padding: 11px 14px; border-radius: 12px; font-size: 15px;
+              background: rgba(26,45,82,.7); color: inherit; border: 1px solid rgba(217,182,90,.3); }
+  .qn-hit { background: rgba(26,45,82,.65); border: 1px solid rgba(217,182,90,.22);
+            border-radius: 14px; padding: 10px 12px; margin: 8px 0; cursor: pointer; }
+  .qn-hit .ref { color: #D9B65A; font-size: 11px; margin-bottom: 4px; }
+  .qn-hit .t { font-size: 17px; line-height: 1.9; }
+  .qn-credit { text-align: center; color: #8FAFA0; font-size: 11px; margin-top: 18px; }
+  .qn-credit a { color: #D9B65A; }
+</style>
+</head>
+<body class="theme-night">
+<div class="qn-wrap">
+  <div class="qn-head">
+    <a class="pill" href="index.html">رجوع</a>
+    <h1>القرآن الكريم</h1>
+    <span style="width:64px"></span>
+  </div>
+  <div class="qn-tabs">
+    <button class="pill on" id="tabList">السور</button>
+    <button class="pill" id="tabSearch">بحث</button>
+  </div>
+  <div id="view"></div>
+  <p class="qn-credit">
+    النص من مشروع <a href="https://tanzil.net" target="_blank" rel="noopener">تنزيل</a> (Tanzil Quran Text, Uthmani v1.1)،
+    رخصة CC BY 3.0. النص مأخوذ كما هو بدون أي تعديل.
+  </p>
+</div>
+<script>
+(function () {
+  var AYAHS = [], NAMES = [], START = [], loaded = false, BASMALA = '';
+
+  function norm(s) {
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0x0610 && c <= 0x061A) continue;
+      if (c >= 0x064B && c <= 0x065F) continue;
+      if (c === 0x0670) { if (out.charAt(out.length - 1) === '\u0648') out = out.slice(0, -1) + '\u0627'; continue; }
+      if (c === 0x0671) { out += '\u0627'; continue; }
+      if (c >= 0x06D6 && c <= 0x06ED) continue;
+      if (c === 0x0640) continue;
+      var ch = s.charAt(i);
+      if ('\u0623\u0625\u0622\u0672\u0673\u0675'.indexOf(ch) >= 0) { out += '\u0627'; continue; }
+      if ('\u0649\u0626\u064A'.indexOf(ch) >= 0) { out += '\u064A'; continue; }
+      if (ch === '\u0624') { out += '\u0648'; continue; }
+      if (ch === '\u0629') { out += '\u0647'; continue; }
+      if (ch === '\u0621') continue;
+      out += ch;
+    }
+    return out.replace(/\s+/g, ' ').trim();
+  }
+
+  function load() {
+    if (loaded) return Promise.resolve();
+    return Promise.all([
+      fetch('quran.txt').then(function (r) { return r.text(); }),
+      fetch('quran-meta.txt').then(function (r) { return r.text(); })
+    ]).then(function (res) {
+      var lines = res[0].split('\n');
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i];
+        if (!ln || ln.charAt(0) === '#') continue;
+        var a = ln.indexOf('|'), b = ln.indexOf('|', a + 1);
+        if (a < 0 || b < 0) continue;
+        var s = parseInt(ln.slice(0, a), 10), n = parseInt(ln.slice(a + 1, b), 10);
+        if (n === 1) START[s] = AYAHS.length;
+        AYAHS.push({ s: s, a: n, t: ln.slice(b + 1).trim(), n: '' });
+      }
+      res[1].split('\n').forEach(function (ln) {
+        var p = ln.split('|');
+        if (p.length >= 2) NAMES[parseInt(p[0], 10)] = p[1];
+      });
+      for (var k = 0; k < AYAHS.length; k++) AYAHS[k].n = norm(AYAHS[k].t);
+      BASMALA = AYAHS[0].t;
+      loaded = true;
+    });
+  }
+
+  function count(s) { return (START[s + 1] || AYAHS.length) - START[s]; }
+
+  function stripBasmala(t) {
+    var p = t.split(' ');
+    if (p.length < 4) return t;
+    var w0 = norm(p[0]), w1 = norm(p[1]), w2 = norm(p[2]), w3 = norm(p[3]);
+    if (w0 === 'بسم' && w1.indexOf('الله') >= 0 && w2.indexOf('الرحمن') === 0 && w3.indexOf('الرحيم') === 0) {
+      return p.slice(4).join(' ');
+    }
+    return t;
+  }
+
+  var view = document.getElementById('view');
+
+  function showList() {
+    setTab(true);
+    var html = '<ul class="qn-list">';
+    for (var s = 1; s <= 114; s++) {
+      html += '<li data-s="' + s + '"><span class="n">' + s + '</span><span class="name">سورة ' +
+              NAMES[s] + '</span><span class="c">' + count(s) + ' آية</span></li>';
+    }
+    html += '</ul>';
+    view.innerHTML = html;
+    Array.prototype.forEach.call(view.querySelectorAll('li'), function (li) {
+      li.addEventListener('click', function () { showSurah(parseInt(li.getAttribute('data-s'), 10)); });
+    });
+  }
+
+  function showSurah(s) {
+    var from = START[s], n = count(s), out = '<p class="qn-basmala">' + (s === 1 || s === 9 ? '' : (s === 95 || s === 97 ? AYAHS[START[95]].t.split(' ').slice(0, 4).join(' ') : BASMALA)) + '</p>';
+    out += '<p class="qn-read">';
+    for (var i = 0; i < n; i++) {
+      var a = AYAHS[from + i];
+      var t = (a.a === 1 && s !== 1) ? stripBasmala(a.t) : a.t;
+      out += '<span class="qn-ayah">' + t + ' <span class="qn-mark">\uFD3F' + a.a + '\uFD3E</span> </span>';
+    }
+    out += '</p>';
+    out += '<p class="qn-credit"><a href="#" id="backList">رجوع للسور</a></p>';
+    view.innerHTML = out;
+    document.getElementById('backList').addEventListener('click', function (e) { e.preventDefault(); showList(); });
+    window.scrollTo(0, 0);
+  }
+
+  function showSearch() {
+    setTab(false);
+    view.innerHTML = '<input id="qnSearch" placeholder="اكتب كلمة أو أكتر" autocomplete="off"><div id="qnHits"></div>';
+    var box = document.getElementById('qnSearch');
+    var hits = document.getElementById('qnHits');
+    var timer = null;
+    box.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var q = norm(box.value);
+        if (q.length < 2) { hits.innerHTML = ''; return; }
+        var words = q.split(' ');
+        var found = [], i, k, ok;
+        for (i = 0; i < AYAHS.length && found.length < 300; i++) {
+          ok = true;
+          for (k = 0; k < words.length; k++) {
+            if (words[k] && AYAHS[i].n.indexOf(words[k]) < 0) { ok = false; break; }
+          }
+          if (ok) found.push(AYAHS[i]);
+        }
+        var html = '<p class="qn-credit" style="text-align:right">' + found.length + ' نتيجة</p>';
+        found.forEach(function (a) {
+          html += '<div class="qn-hit" data-s="' + a.s + '"><div class="ref">سورة ' + NAMES[a.s] + '، آية ' + a.a +
+                  '</div><div class="t">' + a.t + '</div></div>';
+        });
+        hits.innerHTML = html;
+        Array.prototype.forEach.call(hits.querySelectorAll('.qn-hit'), function (d) {
+          d.addEventListener('click', function () { showSurah(parseInt(d.getAttribute('data-s'), 10)); });
+        });
+      }, 180);
+    });
+    box.focus();
+  }
+
+  function setTab(list) {
+    document.getElementById('tabList').classList.toggle('on', list);
+    document.getElementById('tabSearch').classList.toggle('on', !list);
+  }
+
+  document.getElementById('tabList').addEventListener('click', function () { load().then(showList); });
+  document.getElementById('tabSearch').addEventListener('click', function () { load().then(showSearch); });
+  load().then(showList);
+})();
+</script>
+</body>
+</html>
