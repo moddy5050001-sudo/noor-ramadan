@@ -56,3 +56,8 @@ body.theme-night::before { content: ''; position: fixed; top: 0; left: 0; right:
 body.theme-night .wrap { position: relative; z-index: 1; }
 body.theme-night .card { background: rgba(10,18,40,.80); border-color: rgba(217,182,90,.34); }
 body.theme-navy .card { background: rgba(14,26,52,.86); }
+
+@media (min-width: 700px) {
+  body.theme-night::before { display: none; }
+  body.theme-night { background: radial-gradient(120% 80% at 50% 0%, #14203f 0%, #0B1026 45%, #05080F 100%) fixed; }
+}
