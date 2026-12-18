@@ -801,7 +801,10 @@
    "دخلها فرن ٢٠٠ لمدة ٢٠ دقيقة، وقلّبها مرة في النص لحد ما تتحمّر.",
    "قدّمها مع طحينة وسلطة خضراء."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Foodista",
+  "photo_lic": "CC BY 2.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:K%C3%B6fte_kebabs.jpg"
  },
  {
   "id": "r32",
@@ -853,7 +856,10 @@
    "اخلط نص البشاميل مع المكرونة، ورصّ نصها في صينية، وبعدين اللحمة، وبعدين باقي المكرونة.",
    "اسكب باقي البشاميل على الوش، رشّ الجبنة، ودخلها فرن ٢٠٠ لمدة ٢٥ دقيقة لحد ما الوش يبقى دهبي."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "No machine-readable author provided. Alnokta assumed (based ",
+  "photo_lic": "Public domain",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Macaroni_bechamel.jpg"
  },
  {
   "id": "r34",
@@ -880,7 +886,10 @@
    "رتّب اللفائف في حلة، وحط فوقها طبق مقلوب عشان تثبت، واسكب شوربة ساخنة لحد ما تغطيها.",
    "اطبخها على نار هادية ٤٥ دقيقة، وسيبها ١٠ دقايق قبل ما تقلبها في طبق التقديم."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Gvjekoslav",
+  "photo_lic": "CC0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Sarma_-_cabbage_rolls.jpg"
  },
  {
   "id": "r35",
@@ -902,7 +911,10 @@
    "اسكب البيض على البسطرمة وقلّب بهدوء لحد ما يتماسك لكن يفضل طري.",
    "قدّمه فوراً مع عيش سخن."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "E4024",
+  "photo_lic": "CC BY-SA 4.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Pastirma_and_eggs.jpg"
  },
  {
   "id": "r36",
