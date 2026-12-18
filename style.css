@@ -8,7 +8,7 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
 header { text-align: center; margin-bottom: 14px; }
 h1 { font-size: 30px; color: var(--gold); margin: 6px 0 2px; letter-spacing: .5px; }
 .sub { color: var(--dim); font-size: 14px; margin: 0; line-height: 1.7; }
-.card { background: rgba(12,42,34,.90); border: 1px solid rgba(217,182,90,.28); border-radius: 16px;
+.card { background: linear-gradient(180deg, rgba(26,45,82,.88) 0%, rgba(20,60,94,.88) 55%, rgba(12,66,98,.88) 100%); border: 1px solid rgba(217,182,90,.28); border-radius: 16px;
   padding: 14px 16px; margin-bottom: 12px; }
 h2 { font-size: 16px; color: var(--gold); margin: 0 0 6px; font-weight: 700; }
 .count-card { text-align: center; }
@@ -54,10 +54,13 @@ body.theme-night { background: linear-gradient(#0B1026 0%, #060A18 100%) fixed; 
 body.theme-night::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 52vh;
   background: url(night_top.png) center top / 100% auto no-repeat; z-index: 0; pointer-events: none; }
 body.theme-night .wrap { position: relative; z-index: 1; }
-body.theme-night .card { background: rgba(10,18,40,.80); border-color: rgba(217,182,90,.34); }
-body.theme-navy .card { background: rgba(14,26,52,.86); }
+body.theme-night .card { background: linear-gradient(180deg, rgba(26,45,82,.74) 0%, rgba(12,66,98,.80) 100%); border-color: rgba(217,182,90,.34); }
+body.theme-navy .card { background: linear-gradient(180deg, rgba(26,45,82,.90) 0%, rgba(12,66,98,.90) 100%); }
 
 @media (min-width: 700px) {
   body.theme-night::before { display: none; }
   body.theme-night { background: radial-gradient(120% 80% at 50% 0%, #14203f 0%, #0B1026 45%, #05080F 100%) fixed; }
 }
+
+.wx { color: var(--dim); font-size: 13px; margin-top: 6px; min-height: 18px; }
+footer .sign { width: 132px; height: auto; display: block; margin: 0 auto; }
