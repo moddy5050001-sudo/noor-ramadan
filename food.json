@@ -59,7 +59,10 @@
    "اعمل التقلية: شوّح التوم المفروم والكزبرة الناشفة في السمنة لحد ما ريحتها تطلع، وصبّها على الملوخية.",
    "قدّمها مع الأرز الأبيض والفرخة، ولو عايز ضيف شوية دقة توم على الجنب."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Habib M'henni",
+  "photo_lic": "CC BY-SA 3.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Molokheya_Egypt,_2012.JPG"
  },
  {
   "id": "r03",
@@ -86,7 +89,10 @@
    "اعمل الدقة: شوّح التوم في السمنة وضيف الخل والكمون، وسيبهم يغلوا دقيقة.",
    "في طبق التقديم: عيش محمّر تحت، أرز فوقه، لحم، ثم صبّ الشوربة السخنة والدقة، وقدّم على طول."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "روتانا",
+  "photo_lic": "CC BY 4.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Hummus_Fatteh_with_Meat.jpg"
  },
  {
   "id": "r04",
@@ -142,7 +148,10 @@
    "ضيف اللحمة بشوربتها على البامية، وسيبها على نار هادية ٢٠ دقيقة.",
    "اعمل التقلية بالثوم والكزبرة الناشفة في السمنة وصبّها فوقها، وقدّمها مع أرز أبيض."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Tamorlan",
+  "photo_lic": "CC BY-SA 3.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Bamia-Ocras_tomate_(cropped).JPG"
  },
  {
   "id": "r06",
@@ -244,7 +253,10 @@
    "ضيف الطحينة والتوم المهروس والزبادي والليمون والملح والفلفل وقلّب.",
    "زوّق بالبقدونس وجبة الرمان وقدّمه مع العيش البلدي."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Basel15 at English Wikipedia",
+  "photo_lic": "Public domain",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Baba_Ghanoush.jpg"
  },
  {
   "id": "r10",
@@ -704,7 +716,10 @@
    "غطي الطاسة وسيبها على نار هادية ٥ دقايق لحد ما البياض يتماسك والصفر يفضل طري.",
    "قدّمها سخنة مع عيش بلدي."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Joe Mahoney",
+  "photo_lic": "CC BY 2.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Shakshuka1.jpg"
  },
  {
   "id": "r29",
@@ -960,7 +975,10 @@
    "اضربه بالهاند بلندر لحد ما يبقى ناعم، وظبّط الملح والكمون.",
    "قدّمه مع ليمون وعيش محمّص."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Andy Li",
+  "photo_lic": "CC0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Homemade_Lentil_Soup_-_Lavash_2025-02-10.jpg"
  },
  {
   "id": "r39",
@@ -983,7 +1001,10 @@
    "كمّل باقي الكمية وغطّيها بمنديل مبلل عشان ما تنشفش.",
    "اقليها في زيت غزير على نار متوسطة لحد ما تبقى دهبية، وصفّيها على ورق مطبخ."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Gaurav Dhwaj Khadka",
+  "photo_lic": "CC BY-SA 4.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Samosa_4.jpg"
  },
  {
   "id": "r40",
@@ -1008,7 +1029,10 @@
    "اسكب الصوص على السلطة قبل التقديم بدقيقة واحدة عشان الخضار ما تطراش.",
    "قلّبها بهدوء وقدّمها."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "Andy Li",
+  "photo_lic": "CC0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Green_Salad_-_Flat_Iron_2026-02-24.jpg"
  },
  {
   "id": "r41",
@@ -1190,6 +1214,9 @@
    "قلّب على نار هادية ٥ دقايق لحد ما يغلظ، وضيف الفانيلا.",
    "اسكبها في كاسات ورشّ المكسرات وسيبها تبرد في التلاجة."
   ],
-  "has_photo": false
+  "has_photo": true,
+  "photo_artist": "E4024",
+  "photo_lic": "CC BY-SA 4.0",
+  "photo_page": "https://commons.wikimedia.org/wiki/File:Turkish_muhallebi.jpg"
  }
 ]
