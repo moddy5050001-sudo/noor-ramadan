@@ -5,7 +5,7 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 :root {
-  --bg: #071E17; --card: #0E3328; --gold: #D9B65A; --text: #F3EFE4; --dim: #B9D3C6; --faint: #8FAFA0;
+  --bg: #0A1026; --card: #141F38; --gold: #D9B65A; --text: #F3EFE4; --dim: #B9D3C6; --faint: #8FAFA0;
 }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
   font-family: -apple-system, "SF Arabic", "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif; }
