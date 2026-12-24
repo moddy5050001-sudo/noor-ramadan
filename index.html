@@ -121,6 +121,13 @@
       <button class="pill" id="btnTestDrum">جرّب الطبل</button>
       <button class="pill" id="btnAutoSuhoor">قبل الإمساك بنص ساعة</button>
     </div>
+    <p class="rowlabel">صوت منبه السحور</p>
+    <select id="suhoorSnd">
+      <option value="mesa" selected>المسحراتي — «اصحى يا نايم وحد الدايم» (افتراضي)</option>
+      <option value="chime1">نغمة</option>
+      <option value="chime2">جرس</option>
+      <option value="silent">صامت</option>
+    </select>
     <p class="tiny">منبه السحور في نسخة الويب بيشتغل والبرنامج مفتوح قدامك بس. اللي عايز يصحى بيه وهو نايم يستعمل نسخة الأندرويد أو منبه الموبايل.</p>
 
     <p class="rowlabel">تثبيت على الشاشة</p>
@@ -137,7 +144,7 @@
 
 <audio id="auChime1" src="chime1.ogg" preload="auto"></audio>
 <audio id="auChime2" src="chime2.ogg" preload="auto"></audio>
-<audio id="auDrum" src="drum2.ogg" preload="auto" loop></audio>
+<audio id="auDrum" src="mesa.ogg" preload="auto" loop></audio>
 <audio id="auAdhan" src="adhan.ogg" preload="auto"></audio>
 <script src="prayer.js"></script>
 <script src="app.js"></script>
