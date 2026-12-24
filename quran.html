@@ -258,7 +258,8 @@
     setTab('mushaf');
     var A = M.data.ayat, i, a, html = '', prev = null, open = false;
     var startJuz = '<div class="mk jz">الجزء ' + arNum(1) + '</div>' +
-                   '<div class="mk hz">الحزب ' + arNum(1) + '</div>';
+                   '<div class="mk hz">الحزب ' + arNum(1) + '</div>' +
+                   '<span class="mk rb">ربع</span> ';
     for (i = 0; i < A.length; i++) {
       a = A[i];
       var newPage = !prev || a.p !== prev.p;
