@@ -368,7 +368,7 @@
       for (i = 0; i < lines.length; i++) {
         ln = lines[i];
         if (ln.className.indexOf('h') >= 0 || ln.className.indexOf('b') >= 0) continue;
-        if (widths[i] >= maxW * 0.92) {
+        if (widths[i] >= maxW * 0.75) {
           ln.style.textAlign = 'justify';
           ln.style.textAlignLast = 'justify';
         } else {
