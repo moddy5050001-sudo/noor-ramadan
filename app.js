@@ -30,7 +30,7 @@
 
   var DEFAULT = {
     lat: 31.35, lon: 31.75, place: 'فارسكور', method: 'egypt', adhan: 'adhan', theme: 'night',
-    suhoor: { on: false, h: 3, m: 30 },
+    suhoor: { on: false, h: 3, m: 30, snd: 'mesa' },
     khatma: '000000000000000000000000000000', seen: false
   };
 
@@ -205,15 +205,27 @@
   }
 
   function startAlarm() {
+    var which = (S.suhoor && S.suhoor.snd) || 'mesa';
     drumPlaying = true;
-    try { au.drum.currentTime = 0; au.drum.play().catch(function () {}); } catch (e) {}
+    if (which !== 'silent') {
+      var el = which === 'mesa' ? au.drum : au[which];
+      if (el) {
+        try { el.loop = true; el.currentTime = 0; el.play().catch(function () {}); } catch (e) {}
+      }
+    }
     if (navigator.vibrate) navigator.vibrate([600, 400, 600, 400, 900]);
     notify('وقت السحور', 'اصحى يا نايم… ادعي ربك');
     document.getElementById('alarmBar').hidden = false;
   }
   function stopAlarm() {
     drumPlaying = false;
-    try { au.drum.pause(); au.drum.currentTime = 0; } catch (e) {}
+    [au.drum, au.chime1, au.chime2].forEach(function (el) {
+      if (!el) return;
+      try {
+        el.pause(); el.currentTime = 0;
+        if (el !== au.drum) el.loop = false;
+      } catch (e) {}
+    });
     if (navigator.vibrate) navigator.vibrate(0);
     document.getElementById('alarmBar').hidden = true;
   }
@@ -311,6 +323,7 @@
     document.getElementById('method').value = S.method;
     document.getElementById('adhan').value = S.adhan;
     document.getElementById('suhoorTime').value = pad(S.suhoor.h) + ':' + pad(S.suhoor.m);
+    document.getElementById('suhoorSnd').value = S.suhoor.snd || 'mesa';
     var b = document.getElementById('btnSuhoor');
     b.textContent = S.suhoor.on ? 'المنبه: شغال' : 'المنبه: مقفول';
     b.className = 'pill' + (S.suhoor.on ? ' on' : '');
@@ -434,6 +447,10 @@
   document.getElementById('suhoorTime').onchange = function () {
     var p = this.value.split(':');
     S.suhoor.h = parseInt(p[0], 10); S.suhoor.m = parseInt(p[1], 10); save();
+  };
+  document.getElementById('suhoorSnd').onchange = function () {
+    S.suhoor.snd = this.value; save(); unlockAudio();
+    if (this.value !== 'silent') playSound(this.value === 'mesa' ? 'drum' : this.value);
   };
   document.getElementById('btnSuhoor').onclick = function () {
     S.suhoor.on = !S.suhoor.on; save(); renderSettings(); unlockAudio();
