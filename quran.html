@@ -344,36 +344,30 @@
     vp.addEventListener('touchcancel', end, { passive: true });
   }
 
-  /** short lines centre, lines that fill the width justify - measured, not guessed */
+  /** a line whose words fill the width is justified; a genuinely short line is centred */
   function alignLines() {
     requestAnimationFrame(function () {
       var pageEl = document.getElementById('mPage');
       if (!pageEl) return;
-      var probe = document.createElement('span');
-      probe.style.position = 'absolute';
-      probe.style.visibility = 'hidden';
-      probe.style.whiteSpace = 'nowrap';
-      pageEl.appendChild(probe);
+      var cv = document.createElement('canvas');
+      var ctx = cv.getContext('2d');
       var lines = pageEl.querySelectorAll('.ln');
       for (var i = 0; i < lines.length; i++) {
         var ln = lines[i];
-        if (ln.className.indexOf('h') >= 0 || ln.className.indexOf('b') >= 0) continue;
+        var isHead = ln.className.indexOf('h') >= 0 || ln.className.indexOf('b') >= 0;
+        if (isHead) continue;
         var cs = getComputedStyle(ln);
-        probe.style.fontFamily = cs.fontFamily;
-        probe.style.fontSize = cs.fontSize;
-        probe.style.fontWeight = cs.fontWeight;
-        probe.style.letterSpacing = cs.letterSpacing;
-        probe.textContent = ln.textContent;
+        ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        var natural = ctx.measureText(ln.textContent).width;
         var avail = ln.clientWidth;
-        if (probe.offsetWidth <= avail + 1) {
-          ln.style.textAlign = 'center';
-          ln.style.textAlignLast = 'center';
-        } else {
+        if (avail > 0 && natural >= avail * 0.92) {
           ln.style.textAlign = 'justify';
           ln.style.textAlignLast = 'justify';
+        } else {
+          ln.style.textAlign = 'center';
+          ln.style.textAlignLast = 'center';
         }
       }
-      pageEl.removeChild(probe);
     });
   }
 
