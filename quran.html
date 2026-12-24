@@ -251,7 +251,7 @@
 
   function renderFlow() {
     setTab('mushaf');
-    var A = M.data.ayat, html = '', i, a, prev = null;
+    var A = M.data.ayat, html = '<div class="mk pg">صفحة ' + arNum(1) + '</div>', i, a, prev = null;
     var marks = '';
     for (i = 0; i < A.length; i++) {
       a = A[i];
