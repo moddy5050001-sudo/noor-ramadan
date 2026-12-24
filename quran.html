@@ -30,6 +30,22 @@
   .qn-hit .t { font-size: 17px; line-height: 1.9; }
   .qn-credit { text-align: center; color: #8FAFA0; font-size: 11px; margin-top: 18px; }
   .qn-credit a { color: #D9B65A; }
+  @font-face { font-family: 'AmiriQuran'; src: url('AmiriQuran.ttf') format('truetype'); font-display: swap; }
+  .m-bar { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
+  .m-bar .pill { flex: 1; }
+  .m-pnum { min-width: 74px; text-align: center; color: #D9B65A; font-size: 13px; }
+  .m-page { background: #F7F3E8; color: #241C10; border-radius: 14px;
+            padding: 16px 14px 20px; font-family: 'AmiriQuran', 'Traditional Arabic', serif;
+            font-size: 19px; line-height: 2.02; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
+  .m-page p { margin: 0; }
+  .m-page .ln { text-align: justify; text-align-last: center; }
+  .m-page .ln.h { text-align: center; color: #7A5C1E; font-size: 15px; margin: 7px 0; }
+  .m-page .ln.b { text-align: center; }
+  .m-bm { display: flex; gap: 8px; align-items: center; margin: 10px 0 0;
+          background: rgba(26,45,82,.6); border: 1px solid rgba(217,182,90,.25);
+          border-radius: 12px; padding: 9px 12px; font-size: 13px; }
+  .m-bm b { color: #D9B65A; }
+  .m-bm .pill { margin-inline-start: auto; }
 </style>
 </head>
 <body class="theme-night">
@@ -42,11 +58,14 @@
   <div class="qn-tabs">
     <button class="pill on" id="tabList">السور</button>
     <button class="pill" id="tabSearch">بحث</button>
+    <button class="pill" id="tabMushaf">المصحف</button>
   </div>
   <div id="view"></div>
   <p class="qn-credit">
-    النص من مشروع <a href="https://tanzil.net" target="_blank" rel="noopener">تنزيل</a> (Tanzil Quran Text, Uthmani v1.1)،
-    رخصة CC BY 3.0. النص مأخوذ كما هو بدون أي تعديل.
+    النص من مشروع <a href="https://tanzil.net" target="_blank" rel="noopener">تنزيل</a> (Tanzil Quran Text, Uthmani v1.1)، رخصة CC BY 3.0 — مأخوذ كما هو بدون أي تعديل.
+    <br>تخطيط صفحات المصحف (604 صفحة، 15 سطر) من طبعة مجمع الملك فهد عبر
+    <a href="https://qul.tarteel.ai/resources/mushaf-layout/kfgqpc-v2-layout-1421h-print" target="_blank" rel="noopener">QUL</a>، رخصة CC BY 4.0.
+    الخط <a href="https://github.com/google/fonts/tree/main/ofl/amiriquran" target="_blank" rel="noopener">Amiri Quran</a>، رخصة OFL.
   </p>
 </div>
 <script>
@@ -115,7 +134,7 @@
   var view = document.getElementById('view');
 
   function showList() {
-    setTab(true);
+    setTab('list');
     var html = '<ul class="qn-list">';
     for (var s = 1; s <= 114; s++) {
       html += '<li data-s="' + s + '"><span class="n">' + s + '</span><span class="name">سورة ' +
@@ -144,7 +163,7 @@
   }
 
   function showSearch() {
-    setTab(false);
+    setTab('search');
     view.innerHTML = '<input id="qnSearch" placeholder="اكتب كلمة أو أكتر" autocomplete="off"><div id="qnHits"></div>';
     var box = document.getElementById('qnSearch');
     var hits = document.getElementById('qnHits');
@@ -177,13 +196,61 @@
     box.focus();
   }
 
-  function setTab(list) {
-    document.getElementById('tabList').classList.toggle('on', list);
-    document.getElementById('tabSearch').classList.toggle('on', !list);
+
+  // ---------- mushaf (Madinah page layout) ----------
+  var M = { data: null, page: 1, bm: 0 };
+  var ARD = '٠١٢٣٤٥٦٧٨٩';
+  function arNum(n) { return String(n).split('').map(function (d) { return ARD[+d]; }).join(''); }
+  function loadMushaf() {
+    if (M.data) return Promise.resolve(M.data);
+    return fetch('mushaf.json').then(function (r) { return r.json(); }).then(function (d) {
+      M.data = d;
+      try { M.bm = parseInt(localStorage.getItem('nour_mushaf_bm') || '0', 10) || 0; } catch (e) { M.bm = 0; }
+      try { M.page = parseInt(localStorage.getItem('nour_mushaf_page') || '1', 10) || 1; } catch (e) { M.page = 1; }
+      return d;
+    });
+  }
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function savePage() { try { localStorage.setItem('nour_mushaf_page', String(M.page)); } catch (e) {} }
+  function renderPage() {
+    setTab('mushaf');
+    var pg = M.data.pages[M.page - 1];
+    var html = '<div class="m-bar"><button class="pill" id="mPrev">السابق</button>' +
+               '<span class="m-pnum">صفحة ' + arNum(M.page) + ' من ' + arNum(604) + '</span>' +
+               '<button class="pill" id="mNext">التالي</button></div>' +
+               '<div class="m-page">';
+    pg.l.forEach(function (l) {
+      var cls = l.k === 'h' ? ' h' : (l.k === 'b' ? ' b' : '');
+      html += '<p class="ln' + cls + '">' + esc(l.t) + '</p>';
+    });
+    html += '</div>';
+    html += '<div class="m-bar" style="margin-top:10px"><button class="pill" id="mMark">علّم هنا — صفحة ' + arNum(M.page) + '</button></div>';
+    if (M.bm) {
+      html += '<div class="m-bm">آخر وقفة: صفحة <b>' + arNum(M.bm) + '</b>' +
+              '<button class="pill" id="mGo">روح للوقفة</button></div>';
+    }
+    view.innerHTML = html;
+    document.getElementById('mPrev').addEventListener('click', function () { if (M.page > 1) { M.page--; savePage(); renderPage(); window.scrollTo(0, 0); } });
+    document.getElementById('mNext').addEventListener('click', function () { if (M.page < 604) { M.page++; savePage(); renderPage(); window.scrollTo(0, 0); } });
+    document.getElementById('mMark').addEventListener('click', function () {
+      M.bm = M.page;
+      try { localStorage.setItem('nour_mushaf_bm', String(M.bm)); } catch (e) {}
+      renderPage();
+    });
+    var go = document.getElementById('mGo');
+    if (go) go.addEventListener('click', function () { M.page = M.bm; savePage(); renderPage(); window.scrollTo(0, 0); });
+  }
+  function showMushaf() { loadMushaf().then(renderPage); }
+
+  function setTab(which) {
+    document.getElementById('tabList').classList.toggle('on', which === 'list');
+    document.getElementById('tabSearch').classList.toggle('on', which === 'search');
+    document.getElementById('tabMushaf').classList.toggle('on', which === 'mushaf');
   }
 
   document.getElementById('tabList').addEventListener('click', function () { load().then(showList); });
   document.getElementById('tabSearch').addEventListener('click', function () { load().then(showSearch); });
+  document.getElementById('tabMushaf').addEventListener('click', function () { showMushaf(); });
   load().then(showList);
 })();
 </script>
