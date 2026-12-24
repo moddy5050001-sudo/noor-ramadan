@@ -38,9 +38,16 @@
   .m-track { will-change: transform; }
   .m-track.anim { transition: transform .22s cubic-bezier(.22,.61,.36,1); }
   .m-scroll { overflow-x: auto; overflow-y: hidden; border-radius: 14px; }
-  .m-page { background: #F7F3E8; color: #241C10; border-radius: 14px;
-            padding: 16px 14px 20px; font-family: 'AmiriQuran', 'Traditional Arabic', serif;
+  .m-page { background: #E9DFC6; color: #2A2013; border-radius: 12px;
+            width: 112%; box-sizing: border-box; position: relative;
+            padding: 4.4% 5.4% 4.8%; font-family: 'AmiriQuran', 'Traditional Arabic', serif;
             font-size: 19px; line-height: 2.02; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
+  .m-page::before { content: ''; position: absolute; inset: 1.6%; pointer-events: none;
+            border: 2px solid #B08F45; border-radius: 7px; }
+  .m-page::after { content: ''; position: absolute; inset: 2.9%; pointer-events: none;
+            border: 1px solid #C6AE74; border-radius: 4px; }
+  .m-page .corner { position: absolute; width: 9px; height: 9px; background: #B08F45;
+            transform: rotate(45deg); pointer-events: none; }
   .m-page p { margin: 0; }
   .m-page .ln { text-align: justify; text-align-last: center; }
   .m-page .ln.h { text-align: center; color: #7A5C1E; font-size: 15px; margin: 7px 0; }
@@ -243,6 +250,8 @@
       var cls = l.k === 'h' ? ' h' : (l.k === 'b' ? ' b' : '');
       html += '<p class="ln' + cls + '">' + esc(l.t) + '</p>';
     });
+    html += '<i class="corner" style="top:2.1%;right:2.1%"></i><i class="corner" style="top:2.1%;left:2.1%"></i>' +
+            '<i class="corner" style="bottom:2.1%;right:2.1%"></i><i class="corner" style="bottom:2.1%;left:2.1%"></i>';
     html += '</div></div></div></div>';
     html += '<div class="m-bar" style="margin-top:10px"><button class="pill" id="mMark">علّم هنا — صفحة ' + arNum(M.page) + '</button></div>';
     if (M.bm) {
