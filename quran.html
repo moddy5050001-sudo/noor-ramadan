@@ -34,6 +34,9 @@
   .m-bar { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
   .m-bar .pill { flex: 1; }
   .m-pnum { min-width: 74px; text-align: center; color: #D9B65A; font-size: 13px; }
+  .m-viewport { overflow: hidden; border-radius: 14px; touch-action: pan-y; }
+  .m-track { will-change: transform; }
+  .m-track.anim { transition: transform .22s cubic-bezier(.22,.61,.36,1); }
   .m-scroll { overflow-x: auto; overflow-y: hidden; border-radius: 14px; }
   .m-page { background: #F7F3E8; color: #241C10; border-radius: 14px;
             padding: 16px 14px 20px; font-family: 'AmiriQuran', 'Traditional Arabic', serif;
@@ -234,18 +237,20 @@
                '<button class="pill" id="mZoomOut">A−</button>' +
                '<span class="m-pnum" id="mZoom">' + arNum(Math.round(M.zoom * 100)) + '٪</span>' +
                '<button class="pill" id="mZoomIn">A+</button></div>' +
+               '<div class="m-viewport" id="mViewport"><div class="m-track" id="mTrack">' +
                '<div class="m-scroll"><div class="m-page" id="mPage">';
     pg.l.forEach(function (l) {
       var cls = l.k === 'h' ? ' h' : (l.k === 'b' ? ' b' : '');
       html += '<p class="ln' + cls + '">' + esc(l.t) + '</p>';
     });
-    html += '</div></div>';
+    html += '</div></div></div></div>';
     html += '<div class="m-bar" style="margin-top:10px"><button class="pill" id="mMark">علّم هنا — صفحة ' + arNum(M.page) + '</button></div>';
     if (M.bm) {
       html += '<div class="m-bm">آخر وقفة: صفحة <b>' + arNum(M.bm) + '</b>' +
               '<button class="pill" id="mGo">روح للوقفة</button></div>';
     }
     view.innerHTML = html;
+    wireSwipe();
     var pgEl = document.getElementById('mPage');
     if (pgEl) pgEl.style.zoom = M.zoom;
     document.getElementById('mZoomIn').addEventListener('click', function () { setZoom(M.zoom + ZSTEP); });
@@ -260,6 +265,75 @@
     var go = document.getElementById('mGo');
     if (go) go.addEventListener('click', function () { M.page = M.bm; savePage(); renderPage(); window.scrollTo(0, 0); });
   }
+  function turnPage(dir) {
+    var np = M.page + dir;
+    if (np < 1 || np > 604) return false;
+    M.page = np;
+    savePage();
+    return true;
+  }
+
+  function wireSwipe() {
+    var vp = document.getElementById('mViewport');
+    var tr = document.getElementById('mTrack');
+    if (!vp || !tr) return;
+    var x0 = 0, y0 = 0, dx = 0, dragging = false, decided = false, horiz = false, t0 = 0;
+    vp.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { dragging = false; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+      dx = 0; dragging = true; decided = false; horiz = false; t0 = Date.now();
+      tr.classList.remove('anim');
+    }, { passive: true });
+    vp.addEventListener('touchmove', function (e) {
+      if (!dragging || e.touches.length !== 1) return;
+      var x = e.touches[0].clientX, y = e.touches[0].clientY;
+      var ddx = x - x0, ddy = y - y0;
+      if (!decided) {
+        if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return;
+        decided = true;
+        horiz = Math.abs(ddx) > Math.abs(ddy) * 1.2;
+        if (horiz) {
+          var sc = document.querySelector('.m-scroll');
+          if (M.zoom > 1 && sc) {
+            // let a zoomed page pan sideways unless it is already at the edge
+            var atStart = sc.scrollLeft <= 0;
+            var atEnd = sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 1;
+            if (!((ddx > 0 && atEnd) || (ddx < 0 && atStart))) { dragging = false; return; }
+          }
+        }
+      }
+      if (!horiz) return;
+      if (e.cancelable) e.preventDefault();
+      dx = ddx;
+      tr.style.transform = 'translateX(' + dx + 'px)';
+    }, { passive: false });
+    function end() {
+      if (!dragging) return;
+      dragging = false;
+      var W = vp.clientWidth || 320;
+      var fast = (Date.now() - t0) < 260 && Math.abs(dx) > 26;
+      var far = Math.abs(dx) > W * 0.28;
+      var dir = dx > 0 ? -1 : 1;   // drag right reveals the previous page
+      tr.classList.add('anim');
+      if ((far || fast) && Math.abs(dx) > 20) {
+        var can = (dir === 1) ? (M.page < 604) : (M.page > 1);
+        if (can) {
+          tr.style.transform = 'translateX(' + (dx > 0 ? W : -W) + 'px)';
+          setTimeout(function () {
+            turnPage(dir);
+            tr.classList.remove('anim');
+            tr.style.transform = 'translateX(0)';
+            renderPage();
+          }, 200);
+          return;
+        }
+      }
+      tr.style.transform = 'translateX(0)';
+    }
+    vp.addEventListener('touchend', end, { passive: true });
+    vp.addEventListener('touchcancel', end, { passive: true });
+  }
+
   function showMushaf() { loadMushaf().then(renderPage); }
 
   function setTab(which) {
