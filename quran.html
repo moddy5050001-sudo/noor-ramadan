@@ -233,13 +233,29 @@
     if (M.data) return Promise.resolve(M.data);
     return Promise.all([
       fetch('quran-flow.json').then(function (r) { return r.json(); }),
-      fetch('basmala.json').then(function (r) { return r.json(); }).catch(function () { return null; })
+      fetch('basmala.json').then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('waqf.json').then(function (r) { return r.json(); }).catch(function () { return null; })
     ]).then(function (res) {
-      var d = res[0], bs = res[1], i, a;
+      var d = res[0], bs = res[1], wq = res[2], i, a;
       if (bs) {
         for (i = 0; i < d.ayat.length; i++) {
           a = d.ayat[i];
           if (a.bs && bs[a.s]) a.bt = bs[a.s];
+        }
+      }
+      if (wq) {
+        for (i = 0; i < d.ayat.length; i++) {
+          a = d.ayat[i];
+          var spec = wq[a.s + ':' + a.a];
+          if (spec) {
+            var w = a.t.split(' '), out = [];
+            for (var q = 0; q < w.length; q++) {
+              var mark = '';
+              for (var z = 0; z < spec.length; z++) { if (spec[z][0] === q + 1) mark = spec[z][1]; }
+              out.push(w[q] + mark);
+            }
+            a.t = out.join(' ');
+          }
         }
       }
       M.data = d;
