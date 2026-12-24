@@ -215,7 +215,7 @@
   function arNum(n) { return String(n).split('').map(function (d) { return ARD[+d]; }).join(''); }
   function loadMushaf() {
     if (M.data) return Promise.resolve(M.data);
-    return fetch('mushaf.json').then(function (r) { return r.json(); }).then(function (d) {
+    return fetch('mushaf2.json').then(function (r) { return r.json(); }).then(function (d) {
       M.data = d;
       try { M.bm = parseInt(localStorage.getItem('nour_mushaf_bm') || '0', 10) || 0; } catch (e) { M.bm = 0; }
       try { M.page = parseInt(localStorage.getItem('nour_mushaf_page') || '1', 10) || 1; } catch (e) { M.page = 1; }
