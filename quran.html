@@ -344,7 +344,8 @@
     vp.addEventListener('touchcancel', end, { passive: true });
   }
 
-  /** a line whose words fill the width is justified; a genuinely short line is centred */
+  /** fit the page to its own widest line, then justify every line that fills it
+      and centre only the ones that are genuinely short (last line of a surah) */
   function alignLines() {
     requestAnimationFrame(function () {
       var pageEl = document.getElementById('mPage');
@@ -352,15 +353,22 @@
       var cv = document.createElement('canvas');
       var ctx = cv.getContext('2d');
       var lines = pageEl.querySelectorAll('.ln');
-      for (var i = 0; i < lines.length; i++) {
-        var ln = lines[i];
-        var isHead = ln.className.indexOf('h') >= 0 || ln.className.indexOf('b') >= 0;
-        if (isHead) continue;
-        var cs = getComputedStyle(ln);
+      var widths = [], maxW = 0, i, ln, cs, w;
+      for (i = 0; i < lines.length; i++) {
+        ln = lines[i];
+        cs = getComputedStyle(ln);
         ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-        var natural = ctx.measureText(ln.textContent).width;
-        var avail = ln.clientWidth;
-        if (avail > 0 && natural >= avail * 0.92) {
+        w = ctx.measureText(ln.textContent).width;
+        widths.push(w);
+        if (w > maxW) maxW = w;
+      }
+      if (!maxW) return;
+      var padX = pageEl.clientWidth - lines[0].clientWidth;
+      pageEl.style.width = Math.ceil(maxW + padX + 2) + 'px';
+      for (i = 0; i < lines.length; i++) {
+        ln = lines[i];
+        if (ln.className.indexOf('h') >= 0 || ln.className.indexOf('b') >= 0) continue;
+        if (widths[i] >= maxW * 0.92) {
           ln.style.textAlign = 'justify';
           ln.style.textAlignLast = 'justify';
         } else {
