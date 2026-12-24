@@ -231,7 +231,17 @@
 
   function loadFlow() {
     if (M.data) return Promise.resolve(M.data);
-    return fetch('quran-flow.json').then(function (r) { return r.json(); }).then(function (d) {
+    return Promise.all([
+      fetch('quran-flow.json').then(function (r) { return r.json(); }),
+      fetch('basmala.json').then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (res) {
+      var d = res[0], bs = res[1], i, a;
+      if (bs) {
+        for (i = 0; i < d.ayat.length; i++) {
+          a = d.ayat[i];
+          if (a.bs && bs[a.s]) a.bt = bs[a.s];
+        }
+      }
       M.data = d;
       try {
         M.bm = localStorage.getItem('nour_quran_bm') || null;
@@ -275,7 +285,7 @@
       if (prev && a.jz !== prev.jz) html += '<div class="mk jz">الجزء ' + arNum(a.jz) + '</div>';
       if (prev && a.hz !== prev.hz) html += '<div class="mk hz">الحزب ' + arNum(a.hz) + '</div>';
       if (prev && a.rb !== prev.rb) html += '<span class="mk rb">ربع</span> ';
-      if (a.bs) html += '<div class="mk bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+      if (a.bs) html += '<div class="mk bas">' + (a.bt || 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ') + '</div>';
       html += '<span class="ay" data-k="' + a.s + ':' + a.a + '">' + esc(a.t) + '</span> ';
       if (a.sd) html += '<span class="mk sd" title="سجدة">۩</span> ';
       prev = a;
