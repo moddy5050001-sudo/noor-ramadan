@@ -49,6 +49,11 @@
   .m-page .corner { position: absolute; width: 9px; height: 9px; background: #B08F45;
             transform: rotate(45deg); pointer-events: none; }
   .m-page p { margin: 0; }
+  .mp { position: relative; background: #E9DFC6; border: 2px solid #B08F45; border-radius: 10px;
+        padding: 14px 12px 16px; margin: 0 0 14px; box-sizing: border-box; }
+  .mp::after { content: ''; position: absolute; inset: 6px; border: 1px solid #C6AE74; border-radius: 5px; pointer-events: none; }
+  .mp .corner { position: absolute; width: 8px; height: 8px; background: #B08F45; transform: rotate(45deg); pointer-events: none; }
+  .mp .mph { text-align: center; color: #8A6E33; font-size: .72em; margin: 0 0 6px; }
   .m-page .ay { }
   .m-page .mk { display: block; text-align: center; font-family: 'AmiriQuran', serif; }
   .m-page .mk.pg { color: #8A6E33; font-size: .72em; margin: 10px 0 2px; letter-spacing: .5px; }
@@ -251,27 +256,36 @@
 
   function renderFlow() {
     setTab('mushaf');
-    var A = M.data.ayat, html = '<div class="mk pg">صفحة ' + arNum(1) + '</div>', i, a, prev = null;
-    var marks = '';
+    var A = M.data.ayat, i, a, html = '', prev = null, open = false;
+    var startJuz = '<div class="mk jz">الجزء ' + arNum(1) + '</div>' +
+                   '<div class="mk hz">الحزب ' + arNum(1) + '</div>';
     for (i = 0; i < A.length; i++) {
       a = A[i];
-      if (a.sn) marks += '<div class="mk surah">سورة ' + esc(a.sn) + '</div>';
-      if (prev && a.p !== prev.p) marks += '<div class="mk pg">صفحة ' + arNum(a.p) + '</div>';
-      if (prev && a.jz !== prev.jz) marks += '<div class="mk jz">الجزء ' + arNum(a.jz) + '</div>';
-      if (prev && a.hz !== prev.hz) marks += '<div class="mk hz">الحزب ' + arNum(a.hz) + '</div>';
-      if (prev && a.rb !== prev.rb) marks += '<span class="mk rb">ربع</span> ';
-      if (marks) { html += marks; marks = ''; }
+      var newPage = !prev || a.p !== prev.p;
+      if (newPage) {
+        if (open) html += '</section>';
+        html += '<section class="mp"><div class="mph">صفحة ' + arNum(a.p) + '</div>' +
+                '<i class="corner" style="top:4px;right:4px"></i><i class="corner" style="top:4px;left:4px"></i>' +
+                '<i class="corner" style="bottom:4px;right:4px"></i><i class="corner" style="bottom:4px;left:4px"></i>';
+        open = true;
+        if (!prev) html += startJuz;
+      }
+      if (a.sn) html += '<div class="mk surah">سورة ' + esc(a.sn) + '</div>';
+      if (prev && a.jz !== prev.jz) html += '<div class="mk jz">الجزء ' + arNum(a.jz) + '</div>';
+      if (prev && a.hz !== prev.hz) html += '<div class="mk hz">الحزب ' + arNum(a.hz) + '</div>';
+      if (prev && a.rb !== prev.rb) html += '<span class="mk rb">ربع</span> ';
       if (a.bs) html += '<div class="mk bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
       html += '<span class="ay" data-k="' + a.s + ':' + a.a + '">' + esc(a.t) + '</span> ';
       if (a.sd) html += '<span class="mk sd" title="سجدة">۩</span> ';
       prev = a;
     }
+    if (open) html += '</section>';
     var bar = '<div class="m-bar" style="margin:10px 0 8px">' +
               '<button class="pill" id="mZoomOut">A−</button>' +
               '<span class="m-pnum" id="mZoom">' + arNum(Math.round(M.zoom * 100)) + '٪</span>' +
               '<button class="pill" id="mZoomIn">A+</button>' +
               '<button class="pill" id="mMark">علّم هنا</button></div>';
-    var bmBar = M.bm ? '<div class="m-bm" id="mBmBar">آخر وقفة عند <b data-k="' + M.bm + '">' +
+    var bmBar = M.bm ? '<div class="m-bm" id="mBmBar">آخر وقفة عند <b>' +
                (M.bm.split(':')[0] ? 'سورة ' + M.bm.split(':')[0] + ' آية ' + arNum(+M.bm.split(':')[1]) : '') +
                '</b><button class="pill" id="mGo">روح للوقفة</button></div>' : '';
     view.innerHTML = bar + bmBar + '<div class="m-page" id="mPage"><div id="mFlow">' + html + '</div></div>';
@@ -282,16 +296,7 @@
       var top = currentTop();
       if (!top) return;
       M.bm = top; saveBm(top);
-      var bar = document.getElementById('mBmBar');
-      if (bar) bar.remove();
-      var d = document.createElement('div');
-      d.className = 'm-bm'; d.id = 'mBmBar';
-      d.innerHTML = 'آخر وقفة عند <b>' + top.split(':')[0] + ':' + arNum(+top.split(':')[1]) + '</b>';
-      var b = document.createElement('button');
-      b.className = 'pill'; b.id = 'mGo'; b.textContent = 'روح للوقفة';
-      d.appendChild(b);
-      document.getElementById('mPage').parentNode.insertBefore(d, document.getElementById('mPage'));
-      b.addEventListener('click', function () { jumpTo(M.bm); });
+      renderFlow();
     });
     var go = document.getElementById('mGo');
     if (go) go.addEventListener('click', function () { jumpTo(M.bm); });
