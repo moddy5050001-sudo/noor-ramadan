@@ -169,7 +169,7 @@
     var c = { label: '', target: 0, nextName: '', nextAt: 0 };
     if (now < imsaak) { c.label = 'باقي على الإمساك'; c.target = imsaak; }
     else if (now < maghrib) { c.label = 'باقي على الفطار'; c.target = maghrib; }
-    else { c.label = 'باقي على السحور'; c.target = ceilMin(tomorrowTimes().imsaak); }
+    else { c.label = 'باقي على الإمساك'; c.target = ceilMin(tomorrowTimes().imsaak); }
     var at = sixTimes(t);
     for (var i = 0; i < at.length; i++) {
       if (at[i] > now + 30000) { c.nextName = NAMES[i]; c.nextAt = at[i]; break; }
@@ -219,6 +219,8 @@
   }
 
   // ---------- render ----------
+  function two(v) { return v < 10 ? "0" + v : String(v); }
+
   function renderStatic() {
     var now = Date.now();
     document.getElementById('sub').innerHTML = hijriText(now) + '، ' + gregorianText(now) +
@@ -238,8 +240,14 @@
       li.innerHTML = '<span>' + NAMES[i] + '</span><span>' + fmt(at[i]) + '</span>';
       ul.appendChild(li);
     }
+    var liIms = document.createElement('li');
+    liIms.innerHTML = '<span>الإمساك</span><span>' + fmt(ceilMin(t.imsaak)) + '</span>';
+    ul.appendChild(liIms);
+    var liSh = document.createElement('li');
+    liSh.innerHTML = '<span>السحور (وقت المنبه)</span><span>' + pad(S.suhoor.h) + ':' + pad(S.suhoor.m) + '</span>';
+    ul.appendChild(liSh);
     document.getElementById('imsak').textContent =
-      'الإمساك ' + fmt(ceilMin(t.imsaak)) + ' (قبل الفجر بـ١٠ دقايق) • التاريخ الهجري تقريبي وقد يختلف يوم عن الرؤية';
+      'الإمساك هو لحظة وقف الأكل، وهي قبل الفجر بعشر دقايق. وقت السحور اللي فوق هو وقت المنبه اللي إنت ظبطه. • التاريخ الهجري تقريبي وقد يختلف يوم عن الرؤية';
 
     renderKhatma();
     renderDua();
