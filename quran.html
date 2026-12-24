@@ -260,6 +260,7 @@
     }
     view.innerHTML = html;
     wireSwipe();
+    alignLines();
     var pgEl = document.getElementById('mPage');
     if (pgEl) pgEl.style.zoom = M.zoom;
     document.getElementById('mZoomIn').addEventListener('click', function () { setZoom(M.zoom + ZSTEP); });
@@ -341,6 +342,39 @@
     }
     vp.addEventListener('touchend', end, { passive: true });
     vp.addEventListener('touchcancel', end, { passive: true });
+  }
+
+  /** short lines centre, lines that fill the width justify - measured, not guessed */
+  function alignLines() {
+    requestAnimationFrame(function () {
+      var pageEl = document.getElementById('mPage');
+      if (!pageEl) return;
+      var probe = document.createElement('span');
+      probe.style.position = 'absolute';
+      probe.style.visibility = 'hidden';
+      probe.style.whiteSpace = 'nowrap';
+      pageEl.appendChild(probe);
+      var lines = pageEl.querySelectorAll('.ln');
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i];
+        if (ln.className.indexOf('h') >= 0 || ln.className.indexOf('b') >= 0) continue;
+        var cs = getComputedStyle(ln);
+        probe.style.fontFamily = cs.fontFamily;
+        probe.style.fontSize = cs.fontSize;
+        probe.style.fontWeight = cs.fontWeight;
+        probe.style.letterSpacing = cs.letterSpacing;
+        probe.textContent = ln.textContent;
+        var avail = ln.clientWidth;
+        if (probe.offsetWidth <= avail + 1) {
+          ln.style.textAlign = 'center';
+          ln.style.textAlignLast = 'center';
+        } else {
+          ln.style.textAlign = 'justify';
+          ln.style.textAlignLast = 'justify';
+        }
+      }
+      pageEl.removeChild(probe);
+    });
   }
 
   function showMushaf() { loadMushaf().then(renderPage); }
