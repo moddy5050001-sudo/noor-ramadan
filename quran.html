@@ -37,11 +37,11 @@
   .m-viewport { overflow: hidden; border-radius: 14px; touch-action: pan-y; }
   .m-track { will-change: transform; }
   .m-track.anim { transition: transform .22s cubic-bezier(.22,.61,.36,1); }
-  .m-scroll { overflow-x: auto; overflow-y: hidden; border-radius: 14px; }
+  .m-scroll { overflow-x: hidden; border-radius: 14px; }
   .m-page { background: #E9DFC6; color: #2A2013; border-radius: 12px;
-            width: 112%; box-sizing: border-box; position: relative;
-            padding: 4.4% 5.4% 4.8%; font-family: 'AmiriQuran', 'Traditional Arabic', serif;
-            font-size: 19px; line-height: 2.02; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
+            width: 100%; box-sizing: border-box; position: relative;
+            padding: 16px 14px 20px; font-family: 'AmiriQuran', 'Traditional Arabic', serif;
+            font-size: 22px; line-height: 2.05; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
   .m-page::before { content: ''; position: absolute; inset: 1.6%; pointer-events: none;
             border: 2px solid #B08F45; border-radius: 7px; }
   .m-page::after { content: ''; position: absolute; inset: 2.9%; pointer-events: none;
@@ -230,7 +230,7 @@
     M.zoom = Math.max(ZMIN, Math.min(ZMAX, Math.round(k * 100) / 100));
     saveZoom();
     var pg = document.getElementById('mPage');
-    if (pg) pg.style.zoom = M.zoom;
+    if (pg) pg.style.fontSize = (22 * M.zoom).toFixed(1) + 'px';
     var lbl = document.getElementById('mZoom');
     if (lbl) lbl.textContent = arNum(Math.round(M.zoom * 100)) + '٪';
   }
@@ -246,10 +246,13 @@
                '<button class="pill" id="mZoomIn">A+</button></div>' +
                '<div class="m-viewport" id="mViewport"><div class="m-track" id="mTrack">' +
                '<div class="m-scroll"><div class="m-page" id="mPage">';
+    var buf = '';
     pg.l.forEach(function (l) {
-      var cls = l.k === 'h' ? ' h' : (l.k === 'b' ? ' b' : '');
-      html += '<p class="ln' + cls + '">' + esc(l.t) + '</p>';
+      if (l.k === 't') { buf += (buf ? ' ' : '') + l.t; return; }
+      if (buf) { html += '<p class="ln">' + esc(buf) + '</p>'; buf = ''; }
+      html += '<p class="ln ' + (l.k === 'h' ? 'h' : 'b') + '">' + esc(l.t) + '</p>';
     });
+    if (buf) html += '<p class="ln">' + esc(buf) + '</p>';
     html += '<i class="corner" style="top:2.1%;right:2.1%"></i><i class="corner" style="top:2.1%;left:2.1%"></i>' +
             '<i class="corner" style="bottom:2.1%;right:2.1%"></i><i class="corner" style="bottom:2.1%;left:2.1%"></i>';
     html += '</div></div></div></div>';
@@ -260,9 +263,8 @@
     }
     view.innerHTML = html;
     wireSwipe();
-    alignLines();
     var pgEl = document.getElementById('mPage');
-    if (pgEl) pgEl.style.zoom = M.zoom;
+    if (pgEl) pgEl.style.fontSize = (22 * M.zoom).toFixed(1) + 'px';
     document.getElementById('mZoomIn').addEventListener('click', function () { setZoom(M.zoom + ZSTEP); });
     document.getElementById('mZoomOut').addEventListener('click', function () { setZoom(M.zoom - ZSTEP); });
     document.getElementById('mPrev').addEventListener('click', function () { if (M.page > 1) { M.page--; savePage(); renderPage(); window.scrollTo(0, 0); } });
@@ -342,41 +344,6 @@
     }
     vp.addEventListener('touchend', end, { passive: true });
     vp.addEventListener('touchcancel', end, { passive: true });
-  }
-
-  /** fit the page to its own widest line, then justify every line that fills it
-      and centre only the ones that are genuinely short (last line of a surah) */
-  function alignLines() {
-    requestAnimationFrame(function () {
-      var pageEl = document.getElementById('mPage');
-      if (!pageEl) return;
-      var cv = document.createElement('canvas');
-      var ctx = cv.getContext('2d');
-      var lines = pageEl.querySelectorAll('.ln');
-      var widths = [], maxW = 0, i, ln, cs, w;
-      for (i = 0; i < lines.length; i++) {
-        ln = lines[i];
-        cs = getComputedStyle(ln);
-        ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-        w = ctx.measureText(ln.textContent).width;
-        widths.push(w);
-        if (w > maxW) maxW = w;
-      }
-      if (!maxW) return;
-      var padX = pageEl.clientWidth - lines[0].clientWidth;
-      pageEl.style.width = Math.ceil(maxW + padX + 2) + 'px';
-      for (i = 0; i < lines.length; i++) {
-        ln = lines[i];
-        if (ln.className.indexOf('h') >= 0 || ln.className.indexOf('b') >= 0) continue;
-        if (widths[i] >= maxW * 0.75) {
-          ln.style.textAlign = 'justify';
-          ln.style.textAlignLast = 'justify';
-        } else {
-          ln.style.textAlign = 'center';
-          ln.style.textAlignLast = 'center';
-        }
-      }
-    });
   }
 
   function showMushaf() { loadMushaf().then(renderPage); }
